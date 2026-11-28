@@ -254,7 +254,7 @@ script mounted at `/docker-entrypoint-initdb.d/`. This script:
 5. Creates the `endurancetrio_hub` schema in each database
 6. Installs the PostgreSQL `pg_trgm` extension in the `endurancetrio_hub` schema
 
-The `init-db.sh` script reads the `STG_DB_USERNAME`, `STG_DB_SECRET`, `PRD_DB_USERNAME` 
+The `init-db.sh` script reads the `STG_DB_USERNAME`, `STG_DB_SECRET`, `PRD_DB_USERNAME`
 and `PRD_DB_SECRET` variables from the container environment (passed via docker-compose).
 
 > **Note:** Re-initialisation only happens if the PostgreSQL data directory inside the container is
@@ -456,8 +456,38 @@ docker logs prd-endurancetrio-community
 Test the health endpoints:
 
 ```shell
-curl -f http://localhost:<STG_ENDURANCETRIO_EXT_PORT>/actuator/health
-curl -f http://localhost:<PRD_ENDURANCETRIO_EXT_PORT>/actuator/health
+curl -f http://localhost:<STG_ENDURANCETRIO_EXT_PORT>/
+curl -f http://localhost:<PRD_ENDURANCETRIO_EXT_PORT>/
+```
+
+### Accessing a container shell
+
+The application images are based on Alpine Linux, so an interactive shell is available as
+`/bin/sh` (Bash is not installed). Run the commands from the deployment directory
+(`/opt/endurancetrio-community/`), where `docker-compose.yaml` lives.
+
+**Staging:**
+
+```shell
+docker exec -it stg-endurancetrio-community /bin/sh
+```
+
+**Production:**
+
+```shell
+docker exec -it prd-endurancetrio-community /bin/sh
+```
+
+The PostgreSQL container can be accessed the same way:
+
+```shell
+docker exec -it endurancetrio-postgres /bin/sh
+```
+
+Or directly with `psql`:
+
+```shell
+docker exec -it endurancetrio-postgres psql --username <DB_USERNAME> --dbname <DB_NAME>
 ```
 
 ### Taking staging offline
@@ -613,8 +643,8 @@ To take staging offline:
 docker compose -p endurancetrio-community stop stg-endurancetrio-community
 ```
 
-Apache will automatically serve the static offline page (502 Bad Gateway when the container 
-is stopped, 503 Service Unavailable during a restart, 504 Gateway Timeout if the container 
+Apache will automatically serve the static offline page (502 Bad Gateway when the container
+is stopped, 503 Service Unavailable during a restart, 504 Gateway Timeout if the container
 takes too long to respond). To bring it back:
 
 ```shell
@@ -843,7 +873,7 @@ In addition to the items above, verify that the following configuration is prese
 
 - Basic Authentication (`AuthType Basic`, `AuthName`, `AuthUserFile`, `Require valid-user`)
 - `X-Robots-Tag "noindex, nofollow"`
-- Offline fallback (`ProxyErrorOverride On`, `ErrorDocument`, `Alias /index.html`)
+- Offline fallback (`ErrorDocument`, `Alias /index.html`)
 - The `ProxyPass /index.html !` exclusion rule
 
 ##### ModSecurity exception (main domain and staging)
@@ -899,7 +929,6 @@ A correctly configured SSL VirtualHost block for the `stg` subdomain looks like 
     </IfModule>
 
     # Offline fallback page
-    ProxyErrorOverride On
     ErrorDocument 502 /index.html
     ErrorDocument 503 /index.html
     ErrorDocument 504 /index.html
@@ -1253,18 +1282,15 @@ htop
 This shows overall resource consumption but does not provide JVM-specific insight (heap breakdown,
 GC pauses, etc.). For that, examine the GC logs.
 
-### Optional: cron-based metrics collection
+### Optional: health monitoring
 
-For historical trending of JVM heap usage, you can set up a cron job that periodically
-collects metrics from Spring Boot Actuator:
+Because `/actuator` is restricted to internal access, external cron-based metrics collection
+is not available. Use the root page for simple liveness checks instead:
 
 ```shell
-sudo tee /etc/cron.d/endurancetrio-metrics << 'EOF'
 */5 * * * * endurancetrio \
-  curl -s http://localhost:<PRD_ENDURANCETRIO_EXT_PORT>/actuator/metrics/jvm.memory.used \
-  | jq '{time: now, used: .measurements[0].value}' \
-  >> /opt/endurancetrio-community/logs/prd/metrics.jsonl
-EOF
+  curl -s -o /dev/null -w "%{http_code}" http://localhost:<PRD_ENDURANCETRIO_EXT_PORT>/ \
+  >> /opt/endurancetrio-community/logs/prd/health.log
 ```
 
 Repeat for the staging port with a different output file.
