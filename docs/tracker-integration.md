@@ -34,9 +34,9 @@ When merging **EnduranceTrio Tracker** into **EnduranceTrio Community**:
 ### Table-Domain Ownership
 
 The Tracker domain is the Java packages under
-`endurancetrio-*/src/main/java/com/endurancetrio/data/tracker/**` in ANY module (app, business, data;
-main and test sources), merged from the tracker repository. Database tables are strictly owned by
-the domain that created them:
+`endurancetrio-*/src/{main,test}/java/com/endurancetrio/{app,business,data}/tracker/**` in ANY module
+(app, business, data), merged from the tracker repository. Database tables are strictly owned by the
+domain that created them:
 
 - **Tracker** migrations target only Tracker-domain tables, and may be shipped by the tracker
   upstream as Flyway scripts under `db/migration/{ddl,dml}/{h2,postgres}/` when Tracker entities
@@ -45,6 +45,15 @@ the domain that created them:
 
 This isolation prevents migration interference between the two domains and is enforced
 at integration time.
+
+### Dependency Ownership
+
+The tracker is the upstream for the shared build baseline. Java, Spring Boot, Maven plugins and any
+dependency that also exists in the tracker `pom.xml` are upgraded in the tracker first and released
+as a `tracker-vX.Y.Z` tag; this repository then integrates that release through the merge workflow
+below. This keeps the two repositories compatible and avoids divergent dependency versions.
+
+Dependencies that exist only in this repository may be upgraded here.
 
 ## Integration Workflow
 
@@ -160,11 +169,12 @@ git branch -d integration/tracker-vX.Y.Z
 
 ## Issue Tracking
 
-Issues discovered in Tracker-domain code during integration should be filed in the
-[`endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker) issue tracker.
+Tracker-domain code is planned and implemented in the
+[`endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker) repository;
+community-owned code is planned and implemented in this repository.
 
 The tracker domain is the Java packages under
-`endurancetrio-*/src/main/java/com/endurancetrio/data/tracker/**` in ANY module (app, business, data;
-main and test sources), plus any Flyway scripts targeting tracker-domain tables/entities
-(e.g. route, telemetry-management). Issues in community-owned code, migrations, or staging data
-are fixed directly in this repo and are NOT filed upstream.
+`endurancetrio-*/src/{main,test}/java/com/endurancetrio/{app,business,data}/tracker/**` in ANY module
+(app, business, data), plus any Flyway scripts targeting tracker-domain tables/entities (e.g. route,
+telemetry-management). A fix in that code goes to the tracker repository; a fix in community-owned
+code, migrations, or staging data is made here.
