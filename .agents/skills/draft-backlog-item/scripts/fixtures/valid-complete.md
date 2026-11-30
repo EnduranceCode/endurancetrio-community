@@ -2,12 +2,14 @@
 name: Backlog item
 about: Report a problem or propose a change, with the detail needed to implement it
 title: 'Sample: add a status filter to the events list'
-labels: ''
+labels: 'repo:community'
 assignees: ''
 
 ---
 
 ## Description
+
+Target repository: `EnduranceCode/endurancetrio-community`.
 
 The events list must accept a status filter, so that editors can find events that are not yet
 published. This fixture is used by the validator self-test and is not a real backlog item.

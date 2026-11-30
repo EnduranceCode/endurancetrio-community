@@ -9,6 +9,9 @@ no further input:
 
   * the draft lives under tasks/ (file mode only);
   * the frontmatter matches the template and has a non-empty title;
+  * the frontmatter carries exactly one ``repo:*`` label from the ecosystem allowlist, and the
+    first line of ``## Description`` is ``Target repository: `<owner>/<name>`.`` matching it;
+  * tracker-domain paths are not scoped or implemented under a non-tracker label;
   * exactly the template H2 sections, in order, with no extras;
   * the template H3 subsections, in order. "Out of scope" and "Dependencies" may be omitted; every
     other template subsection is required and must not be empty;
@@ -17,7 +20,8 @@ no further input:
   * at least two acceptance-criteria checkboxes.
 
 Warnings (non-fatal) cover an empty optional subsection, a Context section without a backticked
-code path, and vague wording that suggests an unresolved decision.
+code path, a non-repository label, a tracker draft that cites a community-only package path, and
+vague wording that suggests an unresolved decision.
 
 Usage:
     check-backlog-draft.py --file PATH [--template PATH]
@@ -40,6 +44,14 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_TEMPLATE = REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "backlog-item.md"
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 VALID_FIXTURE = "valid-complete.md"
+VALID_TRACKER_FIXTURE = "valid-tracker.md"
+
+REPO_TARGETS = {
+    "repo:community": "EnduranceCode/endurancetrio-community",
+    "repo:tracker": "EnduranceCode/endurancetrio-tracker",
+    "repo:workbench": "endurancetrio/endurancetrio-data-workbench",
+    "repo:planning": "endurancetrio/endurancetrio-planning",
+}
 
 OPTIONAL_SUBSECTIONS = frozenset({"Dependencies", "Out of scope"})
 MIN_PROMPT_LENGTH = 20
@@ -47,6 +59,14 @@ MIN_PROMPT_LENGTH = 20
 COMMENT_RE = re.compile(r"<!--(.*?)-->", re.DOTALL)
 CHECKBOX_RE = re.compile(r"^- \[[ xX]\] .+")
 CODE_PATH_RE = re.compile(r"`[^`\s]*[/.][^`\s]*`")
+TARGET_LINE_RE = re.compile(r"^Target repository: `([^`\s]+)`\.$")
+TRACKER_DOMAIN_PATH_RE = re.compile(
+    r"`[^`\n]*/com/endurancetrio/(?:app|business|data)/tracker/[^`\n]*`"
+)
+COMMUNITY_ONLY_PATH_RE = re.compile(
+    r"`[^`\n]*/com/endurancetrio/(?:app|business|data)/(?!common/|config/|tracker/)"
+    r"[a-z][^`\n]*`"
+)
 UNDECIDED_RE = re.compile(
     r"\b(?:tbd|tba|todo|fixme)\b|\?\?\?|\bto be (?:decided|confirmed|determined)\b",
     re.IGNORECASE,
@@ -87,6 +107,11 @@ def unquote(value: str) -> str:
     if len(value) >= 2 and value[0] == value[-1] == '"':
         return value[1:-1]
     return value
+
+
+def parse_labels(value: str) -> list[str]:
+    """Split a comma-separated frontmatter ``labels`` value into bare label names."""
+    return [label.strip() for label in value.split(",") if label.strip()]
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str, list[str]]:
@@ -200,10 +225,37 @@ def validate_draft(
     fm, body, fm_errors = parse_frontmatter(text)
     errors.extend(fm_errors)
     for key, expected in template_fm.items():
-        if key != "title" and fm.get(key) != expected:
+        if key in {"labels", "title"}:
+            continue
+        if fm.get(key) != expected:
             errors.append(f"frontmatter '{key}' must be {expected!r}, got {fm.get(key)!r}")
     if not fm.get("title"):
         errors.append("frontmatter 'title' must be non-empty")
+
+    repo_label: str | None = None
+    labels_value = fm.get("labels")
+    if labels_value is None:
+        errors.append(
+            "frontmatter 'labels' must name exactly one repository label "
+            f"({', '.join(REPO_TARGETS)})"
+        )
+    else:
+        labels = parse_labels(labels_value)
+        repo_labels = [label for label in labels if label.startswith("repo:")]
+        unknown = [label for label in repo_labels if label not in REPO_TARGETS]
+        for label in unknown:
+            errors.append(f"unknown repository label {label!r}")
+        known = [label for label in repo_labels if label in REPO_TARGETS]
+        if len(known) != 1 and not unknown:
+            errors.append(
+                "frontmatter 'labels' must name exactly one repository label "
+                f"({', '.join(REPO_TARGETS)}), got {labels!r}"
+            )
+        if len(known) == 1 and not unknown:
+            repo_label = known[0]
+        for label in labels:
+            if not label.startswith("repo:"):
+                warnings.append(f"non-repository label {label!r} is not used for planning")
     unexpected_keys = sorted(set(fm) - set(template_fm))
     if unexpected_keys:
         errors.append("unexpected frontmatter keys: " + ", ".join(unexpected_keys))
@@ -236,6 +288,35 @@ def validate_draft(
             errors.append(f"unexpected section '## {name}'")
             continue
         check_section(name, sections[name], template_sections[name], errors, warnings)
+
+    description = sections.get("Description", Section())
+    first_line = next((line.strip() for line in description.body if line.strip()), "")
+    target_match = TARGET_LINE_RE.match(first_line)
+    if target_match is None:
+        errors.append(
+            "'## Description' must start with 'Target repository: `<owner>/<name>`.' "
+            f"(got {first_line[:60]!r})"
+        )
+    elif repo_label is not None and target_match.group(1) != REPO_TARGETS[repo_label]:
+        errors.append(
+            f"target repository {target_match.group(1)!r} does not match label {repo_label!r} "
+            f"(expected {REPO_TARGETS[repo_label]!r})"
+        )
+
+    guarded_text = "\n".join(
+        description.h3_body.get("Scope", []) + description.h3_body.get("Implementation notes", [])
+    )
+    if repo_label is not None and repo_label != "repo:tracker":
+        if TRACKER_DOMAIN_PATH_RE.search(guarded_text):
+            errors.append(
+                "a tracker-domain path appears in '### Scope' or '### Implementation notes'; "
+                "that work must use the 'repo:tracker' label"
+            )
+    if repo_label == "repo:tracker" and COMMUNITY_ONLY_PATH_RE.search(guarded_text):
+        warnings.append(
+            "'repo:tracker' draft cites a community-only package path in '### Scope' or "
+            "'### Implementation notes'; verify it exists in the tracker repository"
+        )
 
     context_lines = sections["Description"].h3_body.get("Context", []) if "Description" in sections else []
     if not CODE_PATH_RE.search("\n".join(context_lines)):
@@ -306,21 +387,62 @@ SELF_TEST_MUTATIONS = (
         lambda t: t + "\n<!-- note -->\n",
         "HTML comments",
     ),
+    (
+        "missing repository label",
+        lambda t: t.replace("labels: 'repo:community'", "labels: ''", 1),
+        "exactly one repository label",
+    ),
+    (
+        "two repository labels",
+        lambda t: t.replace(
+            "labels: 'repo:community'", "labels: 'repo:community, repo:tracker'", 1
+        ),
+        "exactly one repository label",
+    ),
+    (
+        "target repository mismatch",
+        lambda t: t.replace(
+            "Target repository: `EnduranceCode/endurancetrio-community`.",
+            "Target repository: `EnduranceCode/endurancetrio-tracker`.",
+            1,
+        ),
+        "does not match label",
+    ),
+    (
+        "missing target repository line",
+        lambda t: t.replace(
+            "Target repository: `EnduranceCode/endurancetrio-community`.\n\n", "", 1
+        ),
+        "Target repository",
+    ),
+    (
+        "tracker path outside the tracker label",
+        lambda t: t.replace(
+            "- Add a `status` request parameter to `EventWebController.getEvents(...)`.",
+            "- Add a `status` request parameter to "
+            "`endurancetrio-business/src/main/java/com/endurancetrio/business/tracker/dto/"
+            "RouteDTO.java`.",
+            1,
+        ),
+        "tracker-domain path",
+    ),
 )
 
 
 def run_self_test(template_text: str) -> int:
     valid_text = (FIXTURES_DIR / VALID_FIXTURE).read_text(encoding="utf-8")
+    tracker_text = (FIXTURES_DIR / VALID_TRACKER_FIXTURE).read_text(encoding="utf-8")
     failures = 0
 
-    errors, _ = validate_draft(valid_text, template_text)
-    if errors:
-        failures += 1
-        print(f"FAIL  {VALID_FIXTURE} should pass, got:")
-        for error in errors:
-            print("      " + error)
-    else:
-        print(f"PASS  {VALID_FIXTURE} is accepted")
+    for fixture, text in ((VALID_FIXTURE, valid_text), (VALID_TRACKER_FIXTURE, tracker_text)):
+        errors, _ = validate_draft(text, template_text)
+        if errors:
+            failures += 1
+            print(f"FAIL  {fixture} should pass, got:")
+            for error in errors:
+                print("      " + error)
+        else:
+            print(f"PASS  {fixture} is accepted")
 
     for label, mutate, expected in SELF_TEST_MUTATIONS:
         errors, _ = validate_draft(mutate(valid_text), template_text)

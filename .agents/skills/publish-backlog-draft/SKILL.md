@@ -1,6 +1,6 @@
 ---
 name: publish-backlog-draft
-description: Publish a validated backlog-item draft from tasks/ to its linked planning issue and move that issue from Inbox to Backlog on the EnduranceTrio Planning board. Dry-run by default; writes only after an explicit green light. Never commits or pushes.
+description: Publish a validated backlog-item draft from tasks/ to its linked planning issue and move that issue from Inbox to Backlog on the EnduranceTrio Planning board, replacing any conflicting repository label and setting the target repository stated by the draft. Dry-run by default; writes only after an explicit green light. Never commits or pushes.
 ---
 
 # Publish a backlog draft
@@ -12,7 +12,8 @@ product owner wants its content moved into the linked planning issue and the iss
 The skill is the second half of the planning workflow:
 
 1. `draft-backlog-item` creates `tasks/draft-<N>-<slug>.md` and validates it.
-2. `publish-backlog-draft` moves that content into issue `#N` and moves the issue to **Backlog**.
+2. `publish-backlog-draft` moves that content into issue `#N`, aligns its repository label with the
+   draft, and moves the issue to **Backlog**.
 
 All logic lives in `scripts/publish-backlog-draft.py`. Do not reimplement its steps by hand.
 
@@ -26,6 +27,10 @@ All logic lives in `scripts/publish-backlog-draft.py`. Do not reimplement its st
   `--issue-type` and `--effort`. If the script reports a blocker, ask; do not guess.
 - **The draft is the source of truth.** The issue title and body are replaced by the draft's
   frontmatter title and body. Nothing is merged or appended.
+- **The draft's repository label is also the source of truth.** The issue must end with exactly one
+  `repo:*` label, the one in the draft. A different `repo:*` label on the issue is removed and the
+  draft's label is added; labels of other kinds are left alone. The body's target line is checked
+  against that same label by the draft checker.
 - **Sub-task breakdown must be analysed before publishing.** The dry run warns when
   `### Implementation notes` records neither a breakdown nor the reason none is feasible. Analyse
   whether the work can be split into small, independently committable steps that each leave the build
@@ -62,14 +67,18 @@ python3 .agents/skills/publish-backlog-draft/scripts/publish-backlog-draft.py \
 
 The script:
 
-1. validates the draft with the draft-backlog-item checker (errors stop; warnings are printed);
+1. validates the draft with the draft-backlog-item checker, including its repository label and
+   target line (errors stop; warnings are printed);
 2. checks `gh` authentication and the `project` token scope;
 3. reads the issue and requires it to be `OPEN`;
-4. reads the board, following every page, and requires exactly one item for `#N` in **Inbox**;
+4. reads the board, following every page, and requires exactly one item for `#N`; publishing needs
+   **Inbox**, except for an already-published item whose content and label match the draft;
 5. resolves the Status, Effort (organization issue field) and Issue type options from GitHub;
-6. stops with a list of blockers if Issue type or Effort is missing and cannot be set;
+6. stops with a list of blockers if the repository label does not exist in the planning repository,
+   if Issue type or Effort is missing and cannot be set, or if a Backlog item carries the wrong
+   repository label;
 7. prints the plan: title change, body diff summary (full diff in `/tmp/opencode/publish-<N>/body.diff`),
-   Issue type, Effort and the Status transition;
+   repository-label change, Issue type, Effort and the Status transition;
 8. warns when `### Implementation notes` has neither an ordered, independently committable sub-task
    list with a green build at every step nor a `No independently committable split is feasible:`
    statement.
@@ -82,7 +91,12 @@ When the dry run reports a blocker, ask the product owner for the value and reru
 - **Effort missing:** ask which option to use, then pass `--effort <name>`.
 - **Effort field has no options:** the organization's Effort issue field is not configured. Report
   that High, Medium and Low must be added to it, then stop.
-- **Status not Inbox:** stop and ask how to proceed.
+- **Repository label missing:** the `repo:*` label in the draft does not exist in the planning
+  repository. Create it there with the description used by the other repository labels, then rerun.
+  Do not substitute another label, because the draft's target line would no longer match.
+- **Status not Inbox:** stop and ask how to proceed. When the item is already in Backlog with the
+  wrong repository label, the script names the conflict; fix it by hand or move the item back to
+  Inbox before publishing.
 
 ### 3. Resolve the sub-task warning
 
@@ -105,6 +119,8 @@ Do not publish while the warning is open.
 Present the dry-run plan and ask for approval, stating explicitly:
 
 - the issue URL and the title and body changes;
+- the target repository and the repository-label change, for example
+  `repo:tracker → repo:community`;
 - the Issue type and Effort values that will be set;
 - the Status change `Inbox → Backlog`;
 - whether the draft will be deleted afterwards.
@@ -125,18 +141,20 @@ when the user approved deleting the draft.
 When applying, the script:
 
 1. re-reads the issue and board item and aborts if they changed since the dry run;
-2. backs up the original title and body to `/tmp/opencode/publish-<N>/original.json` and
+2. backs up the original title, body and labels to `/tmp/opencode/publish-<N>/original.json` and
    `original-body.md`;
 3. updates the issue title and body, if they changed;
-4. sets Issue type and Effort, if they were missing;
-5. moves Status to **Backlog**, last, so the item only reaches Backlog once its content is in place;
-6. verifies title, body, Issue type, Effort and Status by reading GitHub again.
+4. replaces any conflicting `repo:*` label with the draft's label, leaving other labels alone;
+5. sets Issue type and Effort, if they were missing;
+6. moves Status to **Backlog**, last, so the item only reaches Backlog once its content is in place;
+7. verifies title, body, the single repository label, Issue type, Effort and Status by reading
+   GitHub again.
 
 ### 6. Handle failures
 
 - **Exit 1:** nothing was written, or the input was invalid. Report the message.
-- **Exit 2:** a write or the verification failed. The script prints the restore command with the
-  original title and body. Keep the draft, report the state, and ask how to proceed.
+- **Exit 2:** a write or the verification failed. The script prints the restore commands, including
+  the reverse label change. Keep the draft, report the state, and ask how to proceed.
 - **Rerun after success:** the script reports "nothing to write". This makes an interrupted run
   safe to repeat.
 
@@ -145,6 +163,7 @@ When applying, the script:
 Report:
 
 - the issue number, URL and new status;
+- the target repository and the repository label now set;
 - the verification results;
 - the writes performed, and the backup location;
 - whether the draft was deleted;
@@ -154,6 +173,7 @@ Report:
 
 - The sub-task breakdown was analysed and recorded in the draft before publication.
 - The planning issue's title and body match the validated draft.
+- The issue carries exactly one repository label, matching the draft and its target line.
 - Issue type and Effort are set.
 - The issue is in **Backlog** on the board.
 - The draft is deleted only when the user approved it and verification passed.

@@ -9,7 +9,9 @@ assignees: ''
 
 ## Description
 
-<!-- What must be built or fixed, and why. Two to four sentences an implementer can act on. -->
+<!-- What must be built or fixed, and why. Two to four sentences an implementer can act on.
+Start with the target repository as the first line of this section, then the summary.
+For example: Target repository: `EnduranceCode/endurancetrio-community`. -->
 
 ### Context
 

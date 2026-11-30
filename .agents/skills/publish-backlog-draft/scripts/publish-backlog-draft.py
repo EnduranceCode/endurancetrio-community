@@ -3,13 +3,14 @@
 
 The draft's filename must be ``draft-<N>-<slug>.md``; ``<N>`` is the planning issue number. The
 draft is validated with the draft-backlog-item checker, which is imported so that the frontmatter
-parser is shared.
+parser is shared. The draft's single ``repo:*`` label is the source of truth: any other repository
+label on the issue is replaced, exactly as the title and body are replaced.
 
 Without ``--apply`` the script is a dry run: every read is performed, the plan and the body diff
 are printed, and nothing is written. ``--apply`` re-reads the issue and board item, aborts if they
 changed since the dry run, backs up the original issue, performs the writes in this order (issue
-title/body, Issue type, Effort, Status last), then verifies the result. The draft is deleted only
-when ``--delete-draft`` is given and every verification passes.
+title/body, repository label, Issue type, Effort, Status last), then verifies the result. The draft
+is deleted only when ``--delete-draft`` is given and every verification passes.
 
 A non-fatal warning is printed when the draft's Implementation notes have neither an ordered
 sub-task list nor an explicit `No independently committable split is feasible:` statement. The
@@ -66,6 +67,7 @@ query($owner: String!, $name: String!, $number: Int!) {
     issueTypes(first: 20) { nodes { id name } }
     issue(number: $number) {
       id title body state issueType { name }
+      labels(first: 20) { nodes { name } }
       issueFieldValues(first: 20) {
         nodes { ... on IssueFieldSingleSelectValue { name field { ... on IssueFieldSingleSelect { name } } } }
       }
@@ -127,6 +129,25 @@ def normalize_body(text: str) -> str:
     return "\n".join(lines).strip("\n") + "\n"
 
 
+def issue_labels(issue: dict[str, object]) -> list[str]:
+    labels = issue.get("labels") or {}
+    return [node["name"] for node in labels.get("nodes", [])]  # type: ignore[union-attr]
+
+
+def issue_repo_labels(issue: dict[str, object]) -> list[str]:
+    return [label for label in issue_labels(issue) if label.startswith("repo:")]
+
+
+def compute_label_changes(
+    current_labels: list[str], desired_label: str
+) -> tuple[list[str], list[str]]:
+    """Return the labels to add and the conflicting repo labels to remove."""
+    current_repo = [label for label in current_labels if label.startswith("repo:")]
+    to_add = [] if desired_label in current_labels else [desired_label]
+    to_remove = [label for label in current_repo if label != desired_label]
+    return to_add, to_remove
+
+
 def has_subtask_decision(body: str, checker: ModuleType) -> bool:
     """True when Implementation notes record a breakdown or why none is feasible."""
     _, sections = checker.parse_structure(body)
@@ -152,7 +173,7 @@ def check_auth() -> None:
         raise PublishError("the gh token lacks the 'project' scope; run: gh auth refresh -s project")
 
 
-def read_draft(path: Path, checker: ModuleType) -> tuple[int, str, str, list[str]]:
+def read_draft(path: Path, checker: ModuleType) -> tuple[int, str, str, str, list[str]]:
     if not path.is_file():
         raise PublishError(f"draft does not exist: {path}")
     if not checker.is_under_tasks(path):
@@ -169,6 +190,12 @@ def read_draft(path: Path, checker: ModuleType) -> tuple[int, str, str, list[str
         raise PublishError("draft fails validation: " + "; ".join(errors))
 
     frontmatter, body, _ = checker.parse_frontmatter(text)
+    labels = checker.parse_labels(frontmatter.get("labels", ""))
+    repo_labels = [label for label in labels if label.startswith("repo:")]
+    if len(repo_labels) != 1:
+        raise PublishError(
+            "draft must declare exactly one repository label, got " + repr(repo_labels)
+        )
     normalized = normalize_body(body)
     if not has_subtask_decision(normalized, checker):
         warnings.append(
@@ -176,7 +203,7 @@ def read_draft(path: Path, checker: ModuleType) -> tuple[int, str, str, list[str
             "'No independently committable split is feasible:' statement; analyse the draft "
             "and record one of the two before publishing"
         )
-    return int(match.group(1)), frontmatter["title"], normalized, warnings
+    return int(match.group(1)), frontmatter["title"], normalized, repo_labels[0], warnings
 
 
 def fetch_board_item(number: int) -> dict[str, object]:
@@ -238,17 +265,24 @@ def fetch_project_fields() -> tuple[str, dict[str, dict[str, object]]]:
     return project["id"], {field["name"]: field for field in fields}
 
 
+def fetch_repo_labels() -> set[str]:
+    output = run(["gh", "label", "list", "-R", PLANNING_REPO, "--limit", "100", "--json", "name"])
+    return {entry["name"] for entry in json.loads(output)}
+
+
 def build_plan(
     args: argparse.Namespace,
     number: int,
     title: str,
     body: str,
+    repo_label: str,
     issue: dict[str, object],
     issue_types: list[dict[str, str]],
     item: dict[str, object],
     project_id: str,
     fields: dict[str, dict[str, object]],
     issue_fields: dict[str, dict[str, object]],
+    available_labels: set[str],
 ) -> dict[str, object]:
     blockers: list[str] = []
     warnings: list[str] = []
@@ -256,12 +290,27 @@ def build_plan(
     if issue["state"] != "OPEN":
         blockers.append(f"issue #{number} is {issue['state']}, not OPEN")
 
+    if repo_label not in available_labels:
+        blockers.append(
+            f"label {repo_label!r} does not exist in {PLANNING_REPO}; create it or fix the draft"
+        )
+
     current_body = normalize_body(issue["body"] or "")
     content_changed = issue["title"] != title or current_body != body
+    current_labels = issue_labels(issue)
+    labels_to_add, labels_to_remove = compute_label_changes(current_labels, repo_label)
+    labels_changed = bool(labels_to_add or labels_to_remove)
     status = item_field(item, "Status")
-    already_published = status == "Backlog" and not content_changed
+    already_published = status == "Backlog" and not content_changed and not labels_changed
     if not already_published and status != "Inbox":
-        blockers.append(f"board status is {status!r}; only Inbox items can be published")
+        if status == "Backlog" and labels_changed and not content_changed:
+            blockers.append(
+                f"issue #{number} is already in Backlog with repository label(s) "
+                f"{', '.join(issue_repo_labels(issue)) or 'none'}; expected {repo_label!r}. "
+                "Fix the label by hand or move the item back to Inbox before publishing"
+            )
+        else:
+            blockers.append(f"board status is {status!r}; only Inbox items can be published")
 
     issue_type = (issue.get("issueType") or {}).get("name") or ""
     issue_type_id: str | None = None
@@ -323,6 +372,10 @@ def build_plan(
         "number": number,
         "title": title,
         "body": body,
+        "repo_label": repo_label,
+        "labels_to_add": labels_to_add,
+        "labels_to_remove": labels_to_remove,
+        "labels_changed": labels_changed,
         "content_changed": content_changed,
         "already_published": already_published,
         "issue_id": issue["id"],
@@ -341,6 +394,7 @@ def build_plan(
             "title": issue["title"],
             "body": current_body,
             "raw_body": issue["body"] or "",
+            "labels": current_labels,
             "status": status,
             "effort": issue_field_value(issue, "Effort"),
         },
@@ -368,6 +422,15 @@ def print_preview(plan: dict[str, object], draft: Path, scratch: Path) -> None:
         print(f"Body:         changed (+{added} / -{removed} lines); full diff in {scratch / 'body.diff'}")
     else:
         print("Body:         unchanged")
+    if plan["labels_changed"]:
+        changes: list[str] = []
+        if plan["labels_to_remove"]:
+            changes.append("-" + ", -".join(plan["labels_to_remove"]))
+        if plan["labels_to_add"]:
+            changes.append("+" + ", +".join(plan["labels_to_add"]))
+        print(f"Labels:       {' '.join(changes)}")
+    else:
+        print(f"Labels:       unchanged ({plan['repo_label']})")
     print(f"Issue type:   {plan['issue_type'] or 'none'}"
           + (" (to be set)" if plan["issue_type_id"] else ""))
     print(f"Effort:       {plan['effort']}" + (" (to be set)" if plan["effort_option_id"] else ""))
@@ -384,13 +447,19 @@ def apply_plan(plan: dict[str, object], scratch: Path) -> None:
     if (
         issue["title"] != snapshot["title"]
         or normalize_body(issue["body"] or "") != snapshot["body"]
+        or sorted(issue_labels(issue)) != sorted(snapshot["labels"])  # type: ignore[index]
         or item_field(item, "Status") != snapshot["status"]
         or issue_field_value(issue, "Effort") != snapshot["effort"]
     ):
         raise PublishError("the issue or board item changed since the dry run; rerun the dry run")
 
     (scratch / "original.json").write_text(
-        json.dumps({"title": snapshot["title"]}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(
+            {"title": snapshot["title"], "labels": snapshot["labels"]},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
         encoding="utf-8",
     )
     (scratch / "original-body.md").write_text(snapshot["raw_body"], encoding="utf-8")
@@ -402,6 +471,13 @@ def apply_plan(plan: dict[str, object], scratch: Path) -> None:
             "gh", "issue", "edit", str(number), "-R", PLANNING_REPO,
             "--title", str(plan["title"]), "--body-file", str(body_file),
         ])
+    if plan["labels_changed"]:
+        command = ["gh", "issue", "edit", str(number), "-R", PLANNING_REPO]
+        for label in plan["labels_to_add"]:  # type: ignore[union-attr]
+            command += ["--add-label", str(label)]
+        for label in plan["labels_to_remove"]:  # type: ignore[union-attr]
+            command += ["--remove-label", str(label)]
+        run(command)
     if plan["issue_type_id"]:
         graphql(
             UPDATE_ISSUE_TYPE_MUTATION,
@@ -431,10 +507,29 @@ def verify(plan: dict[str, object]) -> list[tuple[str, bool]]:
     return [
         ("title matches the draft", issue["title"] == plan["title"]),
         ("body matches the draft", normalize_body(issue["body"] or "") == plan["body"]),
+        (
+            "repository label matches the draft",
+            issue_repo_labels(issue) == [plan["repo_label"]],
+        ),
         ("Issue type is set", (issue.get("issueType") or {}).get("name") == plan["issue_type"]),
         ("Effort is set", issue_field_value(issue, "Effort") == plan["effort"]),
         ("Status is Backlog", item_field(item, "Status") == "Backlog"),
     ]
+
+
+def restore_label_command(plan: dict[str, object]) -> str:
+    snapshot = plan["snapshot"]  # type: ignore[index]
+    original_repo = [
+        label for label in snapshot["labels"] if label.startswith("repo:")  # type: ignore[index]
+    ]
+    desired = str(plan["repo_label"])
+    parts: list[str] = []
+    for label in original_repo:
+        if label != desired:
+            parts += ["--add-label", json.dumps(str(label))]
+    if desired not in original_repo:
+        parts += ["--remove-label", json.dumps(desired)]
+    return " ".join(parts)
 
 
 def print_restore(plan: dict[str, object], scratch: Path) -> None:
@@ -445,6 +540,12 @@ def print_restore(plan: dict[str, object], scratch: Path) -> None:
         f"--body-file {scratch / 'original-body.md'}",
         file=sys.stderr,
     )
+    label_command = restore_label_command(plan)
+    if label_command:
+        print(
+            f"  gh issue edit {plan['number']} -R {PLANNING_REPO} {label_command}",
+            file=sys.stderr,
+        )
 
 
 def run_self_test(checker: ModuleType) -> int:
@@ -482,6 +583,20 @@ def run_self_test(checker: ModuleType) -> int:
           not has_subtask_decision(
               "## Description\n\n### Implementation notes\n\nNo breakdown.\n", checker
           ))
+    labels = checker.parse_labels("repo:community, repo:tracker")
+    check("comma-separated labels are parsed",
+          labels == ["repo:community", "repo:tracker"])
+    to_add, to_remove = compute_label_changes([], "repo:community")
+    check("missing repository label is added",
+          to_add == ["repo:community"] and to_remove == [])
+    to_add, to_remove = compute_label_changes(["repo:tracker"], "repo:community")
+    check("conflicting repository label is replaced",
+          to_add == ["repo:community"] and to_remove == ["repo:tracker"])
+    to_add, to_remove = compute_label_changes(
+        ["repo:community", "documentation"], "repo:community"
+    )
+    check("matching repository label is unchanged",
+          to_add == [] and to_remove == [])
 
     print(f"\nSelf-test {'failed' if failures else 'passed'} ({failures} failure(s)).")
     return 1 if failures else 0
@@ -507,7 +622,7 @@ def main() -> int:
 
     try:
         draft = Path(args.draft).resolve()
-        number, title, body, warnings = read_draft(draft, checker)
+        number, title, body, repo_label, warnings = read_draft(draft, checker)
         for warning in warnings:
             print("WARNING: draft " + warning)
 
@@ -517,8 +632,10 @@ def main() -> int:
 
         issue, issue_types, item, issue_fields = fetch_state(number)
         project_id, fields = fetch_project_fields()
+        available_labels = fetch_repo_labels()
         plan = build_plan(
-            args, number, title, body, issue, issue_types, item, project_id, fields, issue_fields
+            args, number, title, body, repo_label, issue, issue_types, item, project_id,
+            fields, issue_fields, available_labels,
         )
         print_preview(plan, draft, scratch)
         for warning in plan["warnings"]:  # type: ignore[union-attr]

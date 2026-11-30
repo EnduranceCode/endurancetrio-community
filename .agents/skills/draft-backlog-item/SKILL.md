@@ -1,6 +1,6 @@
 ---
 name: draft-backlog-item
-description: Draft a backlog-item planning issue into tasks/ from an Inbox issue on the endurancetrio/endurancetrio-planning project board (https://github.com/orgs/endurancetrio/projects/1), using a senior-developer refinement interview. Never invents detail and never writes to GitHub. Validates the draft with the bundled checker.
+description: Draft a backlog-item planning issue into tasks/ from an Inbox issue on the endurancetrio/endurancetrio-planning project board (https://github.com/orgs/endurancetrio/projects/1), for any repository in the EnduranceTrio ecosystem, using a senior-developer refinement interview. Never invents detail and never writes to GitHub. Validates the draft, its repository label and its target-repository line with the bundled checker.
 ---
 
 # Draft a backlog item
@@ -15,11 +15,46 @@ The issue may be a **Quick capture** (`capture.md`) with only a one- or two-line
 partly triaged item. Either way the goal is a draft that can be handed to a junior developer or
 another agent **with no further input**.
 
+Planning is ecosystem-wide. The draft targets exactly one repository, recorded by its `repo:*`
+label and by the first line of `## Description`:
+
+| Label | Target repository |
+|---|---|
+| `repo:community` | `EnduranceCode/endurancetrio-community` |
+| `repo:tracker` | `EnduranceCode/endurancetrio-tracker` |
+| `repo:workbench` | `endurancetrio/endurancetrio-data-workbench` |
+| `repo:planning` | `endurancetrio/endurancetrio-planning` |
+
+The draft is always written under this repository's `tasks/`, even when the target is another
+repository. The label and target line state where the work lands.
+
 ## Hard rules
 
 - **Validate the input and verify Inbox before drafting.** Fetch the issue by the provided number
   first. Then confirm it is open and on the board with Status **Inbox**. Nothing is interviewed or
   drafted until both checks pass.
+- **Settle the target repository before the interview.** Exactly one of the four `repo:*` labels
+  applies. If the capture does not make it obvious, ask before asking anything else. Cross-repo work
+  is never squeezed into one issue: split it into one issue per repository and record the ordering in
+  `### Dependencies`.
+- **Plan tracker work from here when it is tracker work.** It is legitimate for this skill, running in
+  the community repository, to draft a `repo:tracker` or `repo:workbench` item. The draft still lives
+  in this repository's `tasks/`; only the label and target line point elsewhere.
+- **Upgrade shared dependencies in the tracker first.** Java, Spring Boot, Maven plugins and any
+  dependency that also exists in the tracker `pom.xml` are upgraded and released in the tracker, then
+  integrated here. Plan that as two linked issues: a `repo:tracker` upgrade/release issue and a
+  `repo:community` integration issue whose `### Dependencies` names the `tracker-vX.Y.Z` tag.
+  Community-only dependencies may be upgraded directly in a community issue.
+- **Tracker-domain code is tracker work.** Packages under
+  `endurancetrio-*/src/{main,test}/java/com/endurancetrio/{app,business,data}/tracker/**`, and
+  Flyway scripts that target tracker-owned tables, are changed only in `endurancetrio-tracker` and
+  reach the community repository through a `tracker-vX.Y.Z` merge. A draft that changes them carries
+  `repo:tracker`; it may cite community paths in `### Context` only to explain the integration.
+- **Verify facts in the target repository.** A path, class or endpoint must exist in the repository
+  named by the label, not in whichever repository the session happens to have open. Community paths
+  are checked locally; tracker and workbench paths with
+  `gh api repos/<owner>/<name>/contents/<path>?ref=<branch>` or a temporary worktree under
+  `/tmp/opencode/`. The tracker's default branch is `tracker`; the workbench's is `master`.
 - **Never invent detail.** Every statement in the draft must come from one of three sources:
     1. the provided issue (title, body, labels or other explicit content);
     2. the codebase, verified by search (paths, classes, methods, existing behaviour);
@@ -89,8 +124,11 @@ ask how to proceed.
 - `.github/ISSUE_TEMPLATE/backlog-item.md`: the single source of truth for the draft's structure.
   The planning repository copy differs only in the frontmatter `about` line.
 - `tasks/info.md`: the task-draft rules and the handoff convention.
-- `AGENTS.md`: the planning and backlog conventions, and the code conventions the implementation
-  must follow.
+- `AGENTS.md`: the planning and backlog conventions.
+- The target repository's conventions. For `repo:community`, this repository's `AGENTS.md` and
+  `docs/`. For another target, read its `AGENTS.md` with
+  `gh api repos/<owner>/<name>/contents/AGENTS.md?ref=<branch>` when the repository is not checked
+  out locally.
 - When the issue reads like a Quick capture, the planning repository's `capture.md`:
   `gh api repos/endurancetrio/endurancetrio-planning/contents/.github/ISSUE_TEMPLATE/capture.md`.
 
@@ -112,6 +150,14 @@ are alternatives, a recommendation. Use the `question` tool for decisions.
 
 Interview checklist (ask only what the issue and the codebase do not already answer):
 
+- **Target repository**: which of the four labels applies. Confirm the target even when the capture
+  suggests it; a wrong target invalidates every later answer. For cross-repo work, settle the split
+  and the order of the linked issues.
+- **Release or integration step**: whether the item ends with a tracker release (`tracker-vX.Y.Z`), a
+  merge into the community repository, or neither.
+- **Tracker-first applicability**: whether the item upgrades Java, Spring Boot, a Maven plugin or any
+  dependency that also exists in the tracker `pom.xml`. If it does, the draft is the tracker issue
+  and a second community integration issue is planned.
 - **Problem and goal**: what must be built or fixed, why, and what outcome defines success.
 - **Users and impact**: who is affected and which pages, endpoints or flows change.
 - **Scope**: exactly what is in, and which files, classes, endpoints or tables may change.
@@ -139,11 +185,14 @@ the PO asks for restarts this step.
 ### 7. Verify codebase facts
 
 Every path, class, method, endpoint, template, message key and migration version in the draft must
-be found by search before it is written. Use `glob` for file names, `grep` for symbols and keys, and
-`read` to confirm the content. Record only what exists. A code fact never becomes a product
-decision:
-if the issue is silent on the desired behaviour, ask the PO rather than copying the current
-behaviour.
+be found in the **target repository** before it is written. For `repo:community`, use `glob` for file
+names, `grep` for symbols and keys, and `read` to confirm the content. For another target, query it at
+the label's default branch with `gh api repos/<owner>/<name>/contents/<path>?ref=<branch>`, or check
+the repository out under `/tmp/opencode/` and search that. A community path may never be presented as
+a tracker or workbench fact.
+
+Record only what exists. A code fact never becomes a product decision: if the issue is silent on the
+desired behaviour, ask the PO rather than copying the current behaviour.
 
 ### 8. Write the draft
 
@@ -152,17 +201,23 @@ is a
 short kebab-case summary of the issue title, for example
 `tasks/draft-11-events-directory-search.md`. If the file already exists, ask before overwriting it.
 
-Copy the frontmatter from `.github/ISSUE_TEMPLATE/backlog-item.md`, and set `title` to the issue
-title or to a PO-approved refined title. Keep the H2 and H3 structure and order from the template:
+Copy the frontmatter from `.github/ISSUE_TEMPLATE/backlog-item.md`, set `title` to the issue title
+or to a PO-approved refined title, and set `labels` to exactly one repository label, for example
+`labels: 'repo:tracker'`. Keep the H2 and H3 structure and order from the template:
 
 `## Description` with `### Context`, `### Scope`, `### Out of scope`, `### Approach`,
 `### Implementation notes`, `### Testing`, `### Dependencies`, then `## Acceptance Criteria`.
 
 Rules while writing:
 
+- The **first non-empty line of `## Description`** is the target line, matching the label exactly:
+  ``Target repository: `<owner>/<name>`.``. The summary follows after a blank line.
 - Replace every template comment and placeholder with real content. Remove the comments entirely.
 - No `TODO`, `TBD`, `TBA`, `FIXME`, `???`, "to be decided" or template prompt text may remain.
 - `### Context` lists verified paths in backticks, one per bullet, with what each one does today.
+  Only paths that exist in the target repository belong here.
+- `### Dependencies` names the prerequisite issue numbers and any `tracker-vX.Y.Z` tag, in the order
+  the work must happen. When the item is split across repositories, say which issue must land first.
 - `### Approach` states the chosen design and names the rejected alternatives with the reason.
 - `### Implementation notes` records conventions, constraints and the files to create or modify.
 - `### Testing` names the tests and their level (unit, Mockito, Spring slice).
@@ -196,6 +251,7 @@ pass before the checker is trusted.
 Once the draft validates, delete `/tmp/opencode/refine-N.md`. Then report:
 
 - the draft path;
+- the target repository and its `repo:*` label;
 - the source issue number, URL and its verified Inbox status;
 - a summary of the questions asked and the answers received;
 - the checker result;
@@ -209,7 +265,9 @@ If the refinement is blocked, do not write the draft. Report the open questions 
 ## Deliverables
 
 - One validated draft at `tasks/draft-<N>-<slug>.md`, following
-  `.github/ISSUE_TEMPLATE/backlog-item.md`.
+  `.github/ISSUE_TEMPLATE/backlog-item.md`, with exactly one `repo:*` label and a matching target
+  line as the first line of `## Description`.
 - A refinement that left no open question, with each decision recorded in the draft.
+- Cross-repository work split into linked issues with the ordering in `### Dependencies`.
 - A clean checker run, or a clear list of remaining warnings with reasons.
 - No changes to the planning repository, no issue edits, no status changes, no commits.
