@@ -51,7 +51,7 @@ Entrypoint: `com.endurancetrio.app.TrackerApplication` (scans `com.endurancetrio
 - All internal endpoints under `/api/tracker/v1/`; proxy strips `/api` prefix for external access
 - Dual-header auth: `Authorization: Bearer <key>` + `ET-Owner: <owner>`
 - Swagger UI at `/swagger-ui/index.html` (port 8081). Two groups: `Tracker Domain (LOCAL)` vs `Tracker Domain (PROD)`
-- Actuator at `/actuator/health` (port 8081)
+- Actuator endpoints exist at port 8081 but are not public: `/actuator/**` is denied by the security chain (403). The container healthcheck probes the public `/v3/api-docs` instead
 
 ## Flyway
 

@@ -153,8 +153,12 @@ appropriate, and check its output.
 ```shell
 docker ps
 docker logs endurancetrio-tracker
-curl -f http://localhost:{TRACKER_EXT_PORT}/actuator/health
+curl -f http://localhost:{TRACKER_EXT_PORT}/v3/api-docs
 ```
+
+The API documentation endpoint is public and is also used by the container healthcheck. Actuator
+endpoints, including `/actuator/health`, are intentionally denied by the application security
+chain and are not reachable from outside the container.
 
 > **Placeholder Definition**
 >

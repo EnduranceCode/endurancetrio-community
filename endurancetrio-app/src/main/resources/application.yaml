@@ -20,8 +20,8 @@
 
 app:
   initialization:
-    first-account-owner: ${FIRST_OWNER:}
     first-account-key-hash: ${FIRST_HASH:}
+    first-account-owner: ${FIRST_OWNER:}
   version: @project.version@
 
 cors:
@@ -40,7 +40,7 @@ management:
     health:
       show-details: always
     metrics:
-      enabled: true
+      access: read-only
   endpoints:
     web:
       exposure:

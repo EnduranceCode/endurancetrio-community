@@ -30,6 +30,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -40,7 +41,6 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -56,6 +56,16 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class AppSecurityConfig {
 
   private static final Logger LOG = LoggerFactory.getLogger(AppSecurityConfig.class);
+
+  private static final String API_DOCS_PATTERN = "/v3/api-docs/**";
+  private static final String API_PATTERN = "/api/**";
+  private static final String SWAGGER_UI_PATTERN = "/swagger-ui/**";
+  private static final String TRACKER_PATTERN = "/tracker/**";
+
+  private static final String[] PUBLIC_PATHS = {
+      "/swagger-ui", "/swagger-ui.html", SWAGGER_UI_PATTERN, "/v3/api-docs", API_DOCS_PATTERN, "/swagger-resources/**",
+      "/webjars/**", "/error"
+  };
 
   private final String allowedOrigins;
   private final EnduranceTrioAuthProvider authProvider;
@@ -76,7 +86,7 @@ public class AppSecurityConfig {
    * bean defines CORS policies for the application, allowing or restricting cross-origin requests.
    *
    * @return {@link CorsConfigurationSource} a fully configured CORS configuration source registered
-   * for all application endpoints
+   * for API and documentation endpoints
    */
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
@@ -88,7 +98,10 @@ public class AppSecurityConfig {
     configuration.setAllowCredentials(true);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-    source.registerCorsConfiguration("/**", configuration);
+    source.registerCorsConfiguration(API_DOCS_PATTERN, configuration);
+    source.registerCorsConfiguration(API_PATTERN, configuration);
+    source.registerCorsConfiguration(SWAGGER_UI_PATTERN, configuration);
+    source.registerCorsConfiguration(TRACKER_PATTERN, configuration);
 
     return source;
   }
@@ -135,12 +148,14 @@ public class AppSecurityConfig {
    * @param http the HttpSecurity to configure
    * @return the configured SecurityFilterChain
    */
+  @SuppressWarnings("java:S4502")
   @Bean
   @Order(1)
   public SecurityFilterChain securityFilterChainAPI(HttpSecurity http) {
 
-    http.cors(Customizer.withDefaults())
-        .securityMatcher("/api/**", "/tracker/**")
+    http.cors(Customizer.withDefaults()).securityMatcher(API_PATTERN, TRACKER_PATTERN)
+        // CSRF disabled: header-based auth (Bearer + ET-Owner) with stateless sessions. No cookies
+        // or HTTP sessions are used, so there is no session for a CSRF attack to hijack.
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -158,38 +173,29 @@ public class AppSecurityConfig {
   }
 
   /**
-   * Security filter chain for UI (Thymeleaf) pages.
+   * Security filter chain for non-API resources: API docs, Swagger UI and error dispatch. Actuator
+   * endpoints are intentionally denied.
    *
    * @param http the HttpSecurity to configure
    * @return the configured SecurityFilterChain
    */
+  @SuppressWarnings("java:S4502")
   @Bean
   @Order(2)
   public SecurityFilterChain securityFilterChainWeb(HttpSecurity http) {
     http.authorizeHttpRequests(
-            authorization -> authorization.requestMatchers("/h2-tracker", "/h2-tracker/**")
+            authorization -> authorization.requestMatchers(HttpMethod.OPTIONS, API_DOCS_PATTERN, SWAGGER_UI_PATTERN)
                 .permitAll()
-                .requestMatchers(
-                    "/css/**",
-                    "/js/**",
-                    "/img/**"
-                ).permitAll()
-                .requestMatchers(
-                    "/",
-                    "/favicon.ico",
-                    "/swagger-ui.html",
-                    "/swagger-ui/**",
-                    "/v3/api-docs/**",
-                    "/swagger-resources/**",
-                    "/webjars/**",
-                    "/error"
-                ).permitAll()
+                .requestMatchers(HttpMethod.GET, PUBLIC_PATHS)
+                .permitAll()
+                .requestMatchers(HttpMethod.HEAD, PUBLIC_PATHS)
+                .permitAll()
                 .anyRequest()
-                .authenticated())
-        .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-tracker/**"))
-        .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
-        .formLogin(Customizer.withDefaults())
-        .httpBasic(Customizer.withDefaults());
+                .denyAll())
+        // CSRF disabled: no authenticated web sessions and no form login exist.
+        .csrf(AbstractHttpConfigurer::disable)
+        .formLogin(AbstractHttpConfigurer::disable)
+        .httpBasic(AbstractHttpConfigurer::disable);
 
     return http.build();
   }
@@ -202,5 +208,24 @@ public class AppSecurityConfig {
   @Bean
   public EnduranceTrioAuthFilter authenticationFilter() {
     return new EnduranceTrioAuthFilter(authenticationManager(), this.entryPoint);
+  }
+
+  /**
+   * Prevents Spring Boot from auto-registering the {@link EnduranceTrioAuthFilter} in the servlet
+   * container. The filter is only meant to run inside the API security chain; without this
+   * registration bean it would run twice on {@code /api/**} (once in the container chain and once
+   * in the security chain) and on every non-API request.
+   *
+   * @param authenticationFilter the authentication filter bean
+   * @return a disabled {@link FilterRegistrationBean} for the authentication filter
+   */
+  @Bean
+  public FilterRegistrationBean<EnduranceTrioAuthFilter> authenticationFilterRegistration(
+      EnduranceTrioAuthFilter authenticationFilter
+  ) {
+    FilterRegistrationBean<EnduranceTrioAuthFilter> registrationBean = new FilterRegistrationBean<>(
+        authenticationFilter);
+    registrationBean.setEnabled(false);
+    return registrationBean;
   }
 }
