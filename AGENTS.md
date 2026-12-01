@@ -68,6 +68,49 @@ Entrypoint: `com.endurancetrio.app.TrackerApplication` (scans `com.endurancetrio
 - Push with `git push origin tracker-vX.Y.Z`
 - Example: `tracker-v1.0.0`
 
+## Planning and backlog (private repo)
+
+The backlog for the whole EnduranceTrio ecosystem lives in GitHub Issues on the private repository
+[`endurancetrio/endurancetrio-planning`](https://github.com/endurancetrio/endurancetrio-planning),
+organised on the private "EnduranceTrio Planning" Project board:
+
+- **Issue type** (organization-level): Feature, Bug, Improvement, Analysis, Task
+- **Effort** (organization-level): High, Medium, Low
+- **Status** (board only): Inbox → Backlog → Ready → In Progress → Done
+- **Repository label** (planning repository only): exactly one of the labels below
+
+| Label | Target repository |
+|---|---|
+| `repo:community` | [`EnduranceCode/endurancetrio-community`](https://github.com/EnduranceCode/endurancetrio-community) |
+| `repo:tracker` | [`EnduranceCode/endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker) |
+| `repo:workbench` | [`endurancetrio/endurancetrio-data-workbench`](https://github.com/endurancetrio/endurancetrio-data-workbench) |
+| `repo:planning` | [`endurancetrio/endurancetrio-planning`](https://github.com/endurancetrio/endurancetrio-planning) |
+
+- **One item = one repository.** The `repo:*` label and the `Target repository:` line in the issue
+  body identify where the work lands. Cross-repo work is split into one issue per repository and
+  ordered through `### Dependencies`.
+- **Tracker is upstream for the shared build baseline.** Java, Spring Boot, Maven plugins and any
+  dependency that also exists in the community `pom.xml` are upgraded and released in the tracker
+  first, then integrated in community through a `tracker-vX.Y.Z` merge. A planning item that
+  changes them is `repo:tracker`, with a dependent `repo:community` integration issue.
+- **Tracker-domain code stays in tracker.** Packages under
+  `endurancetrio-*/src/{main,test}/java/com/endurancetrio/{app,business,data}/tracker/**` and
+  tracker-owned Flyway migrations are changed in this repository.
+- **Public repository rule.** This repository is public, so unfinished ideas, plans and analyses
+  belong in the planning repository, never in a commit, issue or pull request here.
+- **Handoff.** When the user asks to implement a planning issue, read it with
+  `gh issue view <number> -R endurancetrio/endurancetrio-planning` and treat the issue as the
+  specification.
+
+Use `.agents/skills/draft-backlog-item/SKILL.md` to draft backlog items and
+`.agents/skills/publish-backlog-draft/SKILL.md` to publish an approved draft.
+
+## Task drafts
+
+`tasks/` is a gitignored staging area for planning drafts. Only `tasks/info.md` is committed.
+Drafts are temporary: once their content is moved into the planning issue, delete the draft. The
+planning issue is the only specification.
+
 ## Code conventions
 
 - **No `Impl` suffix** — service implementations use `Main` (e.g., `RouteServiceMain`). Descriptive suffixes preferred.

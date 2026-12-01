@@ -2,6 +2,10 @@
 # ----------------
 application-secrets.yaml
 
+# Local task drafts
+tasks/*
+!tasks/info.md
+
 # Spring Boot
 # -----------
 HELP.md
@@ -147,6 +151,10 @@ out
 .settings
 .springBeans
 .sts4-cache
+
+# Python bytecode
+__pycache__/
+*.pyc
 
 # IntelliJ IDEA
 # -------------

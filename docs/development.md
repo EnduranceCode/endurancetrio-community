@@ -1347,8 +1347,8 @@ When writing integration tests that require a Spring context:
 
 ## Programmatic Version Management
 
-Tracker releases are versioned independently of any integrated repositories. The version is
-only incremented when the impact of changes justifies a new release.
+Tracker releases are versioned independently of any integrated repositories. The version is only
+incremented when the impact of changes justifies a new release.
 
 ### Version Update
 
