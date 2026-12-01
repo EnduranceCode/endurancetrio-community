@@ -21,7 +21,6 @@
 package com.endurancetrio.app.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 
 import org.jspecify.annotations.NullMarked;
@@ -32,12 +31,6 @@ import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 
 @NullMarked
 class WebConfigTest {
-
-  @Test
-  void shouldCreateInstance() {
-    WebConfig config = new WebConfig();
-    assertNotNull(config);
-  }
 
   @Test
   void addViewControllersShouldRegisterRedirects() {

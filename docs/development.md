@@ -12,6 +12,7 @@ an overview of the project, see the [main README.md](../README.md).
 5. [Code & Naming Conventions](#code--naming-conventions)
 6. [Testing](#testing)
 7. [Programmatic Version Management](#programmatic-version-management)
+8. [SonarQube Cloud Configuration](#sonarqube-cloud-configuration)
 
 ## Technology Stack
 
@@ -1287,6 +1288,22 @@ class EnduranceTrioExceptionHandlerAPITest {
 }
 ```
 
+### Config Class Tests
+
+Configuration classes are tested only when they contain **behavioral logic** — branching, parsing,
+or registration — that a unit test can meaningfully verify. Do not add tests that merely assert
+instance creation or the presence of annotations: those are declarative, already verified by the
+framework and by SonarCloud, and are excluded from coverage metrics via `**/config/**`.
+
+| Config class        | Tested?   | Reason                                                                                                                                                                      |
+|---------------------|-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `OpenApiConfig`     | No        | Declarative OpenAPI bean configuration with no branching logic. The security-scheme annotations are verified by OpenAPI generation and SonarCloud, not by a unit test.        |
+| `WebConfig`         | Partially | `addViewControllers` registers two redirect view controllers — behavioral, so keep `addViewControllersShouldRegisterRedirects`. The `shouldCreateInstance` test is removed.  |
+| `AppSecurityConfig` | Yes       | CORS origin parsing and filter-chain construction are behavioral. Keep its test class unchanged.                                                                            |
+
+> **Rule of thumb**: assert behavior, not declaration. If a config class only wires beans or declares
+> annotations, leave it untested. If it computes or registers something, test that logic.
+
 ### Test Configuration
 
 The file `endurancetrio-app/src/test/resources/application-test.yaml` exists and configures H2
@@ -1466,3 +1483,71 @@ git push origin tracker-vX.Y.Z
 - Tags are the ONLY safe merge anchors for integration merges
 - Namespacing avoids tag collisions between integrated repositories (e.g., `tracker-vX.Y.Z`
   tags in the Tracker repo)
+
+## SonarQube Cloud Configuration
+
+The **EnduranceTrio Tracker** project uses [SonarQube Cloud](https://sonarcloud.io/) for continuous
+code quality inspection. The repository is linked to SonarQube Cloud via the GitHub App integration,
+which automatically decorates pull requests with analysis results.
+
+Two analysis methods are available, configured by separate files:
+
+| Method                      | Config file                | Used by                                                             |
+|-----------------------------|----------------------------|---------------------------------------------------------------------|
+| **Automatic Analysis**      | `.sonarcloud.properties`   | SonarCloud's built-in scanner (push/PR on default branch)           |
+| **CLI / CI-based analysis** | `sonar-project.properties` | `mvn verify sonar:sonar` locally, or a GitHub Actions workflow      |
+
+Both files are kept aligned and should always define the same exclusions.
+
+### Repository Configuration
+
+The following configuration is in place for the project:
+
+1. **`pom.xml`** — the `<sonar.organization>` property is set in the root POM to identify the
+   SonarQube Cloud organization (`endurancecode`). This property is required by the
+   sonar-maven-plugin for CLI/CI analysis.
+2. **`.sonarcloud.properties`** — defines exclusions for **Automatic Analysis**:
+   - `sonar.exclusions` — excludes SQL migration scripts from analysis
+   - `sonar.cpd.exclusions` — excludes SQL migration scripts from duplication detection
+3. **`sonar-project.properties`** — defines the project key, host URL, and all exclusions for
+   **CLI/CI analysis**:
+   - `sonar.exclusions` — excludes SQL migration scripts from analysis
+   - `sonar.cpd.exclusions` — excludes SQL migration scripts from duplication detection
+   - `sonar.coverage.exclusions` — excludes boilerplate code (`**/model/entity/**`,
+     `**/model/enumerator/**`, `**/config/**`) from coverage metrics
+   - `sonar.coverage.jacoco.xmlReportPaths` — path to the JaCoCo XML report
+
+### Manual Analysis (CLI)
+
+A manual analysis can be triggered from the command line. Since it uses the same sonar-maven-plugin
+as a GitHub Actions workflow, it conflicts with Automatic Analysis.
+
+1. Generate a SonarQube Cloud token at **[Account → Security](https://sonarcloud.io/account/security)**
+   with the **Analyze Projects** permission.
+2. Set it as an environment variable:
+
+   ```shell
+   export SONAR_TOKEN=your_sonarcloud_token
+   ```
+
+3. **Disable Automatic Analysis** in the SonarQube Cloud project settings
+   (**Project Settings → Administration → Analysis Method → "Other CI"**). If Automatic Analysis is
+   enabled, the scanner will fail with a conflict error.
+
+4. Run the analysis from the repository root:
+
+   ```shell
+   ./mvnw verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=endurancecode_endurancetrio-tracker
+   ```
+
+   This will:
+   - Build the project and run all tests (generating the JaCoCo coverage report)
+   - Execute the SonarScanner, which reads `sonar-project.properties` from the repository root
+   - Send the analysis results (including coverage) to SonarQube Cloud
+   - Apply all configured exclusions (CPD, analysis, and coverage)
+
+5. After the manual analysis completes, **re-enable Automatic Analysis** from the same settings page
+   if you want to resume automatic scans on push.
+
+Results are available in the
+[SonarQube Cloud dashboard](https://sonarcloud.io/project/overview?id=endurancecode_endurancetrio-tracker).
