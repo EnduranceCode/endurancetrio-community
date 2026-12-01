@@ -242,6 +242,70 @@ public interface RouteAPI {
   );
 
   /**
+   * Finds a route configuration by its unique identifier.
+   *
+   * @param id the unique identifier of the route configuration
+   * @return a {@link ResponseEntity} containing an {@link EnduranceTrioResponse} with the
+   * corresponding {@link RouteDTO}
+   */
+  @Operation(
+      summary = "Find route configuration by it s id",
+      description = "Finds a route configuration by its unique identifier",
+      security = {
+          @SecurityRequirement(name = "Account Name"), @SecurityRequirement(name = "API Key")
+      }
+  )
+  @ApiResponse(
+      responseCode = "200",
+      description = "Route configuration successfully retrieved",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON_VALUE,
+          schema = @Schema(implementation = EnduranceTrioResponse.class),
+          examples = {
+              @ExampleObject(
+                  name = "Success Response",
+                  summary = "Route configuration successfully retrieved",
+                  value = """
+                      {
+                        "status": 200,
+                        "reason": "OK",
+                        "message": "Request handled successfully",
+                        "data": {
+                          "id": 1,
+                          "reference": "20260921ETU001-001S",
+                          "segments": [
+                            {
+                              "id": 1,
+                              "order": 1,
+                              "startDevice": "SDABC",
+                              "endDevice": "SDDEF"
+                            },
+                            {
+                              "id": 2,
+                              "order": 2,
+                              "startDevice": "SDDEF",
+                              "endDevice": "SDFGH"
+                            },
+                            {
+                              "id": 3,
+                              "order": 3,
+                              "startDevice": "SDFGH",
+                              "endDevice": "SDJKL"
+                            }
+                          ]
+                        }
+                      }
+                      """
+              )
+          }
+      )
+  )
+  @OpenApiStandardErrors
+  ResponseEntity<EnduranceTrioResponse<RouteDTO>> findById(
+      @Parameter(description = "The unique identifier of the route", example = "1") @NonNull Long id
+  );
+
+  /**
    * Updates an existing route configuration.
    *
    * @param id       the unique identifier of the route configuration to update
@@ -347,70 +411,6 @@ public interface RouteAPI {
       @NonNull Long id,
       @Parameter(description = "Route configuration with updated data", required = true)
       RouteDTO routeDTO
-  );
-
-  /**
-   * Finds a route configuration by its unique identifier.
-   *
-   * @param id the unique identifier of the route configuration
-   * @return a {@link ResponseEntity} containing an {@link EnduranceTrioResponse} with the
-   * corresponding {@link RouteDTO}
-   */
-  @Operation(
-      summary = "Find route configuration by it s id",
-      description = "Finds a route configuration by its unique identifier",
-      security = {
-          @SecurityRequirement(name = "Account Name"), @SecurityRequirement(name = "API Key")
-      }
-  )
-  @ApiResponse(
-      responseCode = "200",
-      description = "Route configuration successfully retrieved",
-      content = @Content(
-          mediaType = MediaType.APPLICATION_JSON_VALUE,
-          schema = @Schema(implementation = EnduranceTrioResponse.class),
-          examples = {
-              @ExampleObject(
-                  name = "Success Response",
-                  summary = "Route configuration successfully retrieved",
-                  value = """
-                      {
-                        "status": 200,
-                        "reason": "OK",
-                        "message": "Request handled successfully",
-                        "data": {
-                          "id": 1,
-                          "reference": "20260921ETU001-001S",
-                          "segments": [
-                            {
-                              "id": 1,
-                              "order": 1,
-                              "startDevice": "SDABC",
-                              "endDevice": "SDDEF"
-                            },
-                            {
-                              "id": 2,
-                              "order": 2,
-                              "startDevice": "SDDEF",
-                              "endDevice": "SDFGH"
-                            },
-                            {
-                              "id": 3,
-                              "order": 3,
-                              "startDevice": "SDFGH",
-                              "endDevice": "SDJKL"
-                            }
-                          ]
-                        }
-                      }
-                      """
-              )
-          }
-      )
-  )
-  @OpenApiStandardErrors
-  ResponseEntity<EnduranceTrioResponse<RouteDTO>> findById(
-      @Parameter(description = "The unique identifier of the route", example = "1") @NonNull Long id
   );
 
   /**

@@ -93,6 +93,25 @@ public class RouteRestController implements RouteAPI {
 
   @Override
   @ResponseStatus(HttpStatus.OK)
+  @GetMapping(
+      value = TRACKER_RESOURCE_ROUTES + "/{id}",
+      produces = MediaType.APPLICATION_JSON_VALUE
+  )
+  public ResponseEntity<EnduranceTrioResponse<RouteDTO>> findById(@NonNull @PathVariable Long id) {
+
+    RouteDTO data = routeService.findById(id);
+
+    HttpStatus status = HttpStatus.OK;
+
+    EnduranceTrioResponse<RouteDTO> response = new EnduranceTrioResponse<>(status.value(),
+        status.getReasonPhrase(), MSG_SUCCESS, data
+    );
+
+    return ResponseEntity.status(status).body(response);
+  }
+
+  @Override
+  @ResponseStatus(HttpStatus.OK)
   @PutMapping(
       value = TRACKER_RESOURCE_ROUTES + "/{id}",
       consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -109,25 +128,6 @@ public class RouteRestController implements RouteAPI {
     );
 
     return ResponseEntity.status(HttpStatus.OK).body(response);
-  }
-
-  @Override
-  @ResponseStatus(HttpStatus.OK)
-  @GetMapping(
-      value = TRACKER_RESOURCE_ROUTES + "/{id}",
-      produces = MediaType.APPLICATION_JSON_VALUE
-  )
-  public ResponseEntity<EnduranceTrioResponse<RouteDTO>> findById(@NonNull @PathVariable Long id) {
-
-    RouteDTO data = routeService.findById(id);
-
-    HttpStatus status = HttpStatus.OK;
-
-    EnduranceTrioResponse<RouteDTO> response = new EnduranceTrioResponse<>(status.value(),
-        status.getReasonPhrase(), MSG_SUCCESS, data
-    );
-
-    return ResponseEntity.status(status).body(response);
   }
 
   @Override

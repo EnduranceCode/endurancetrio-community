@@ -345,6 +345,18 @@ developing immediately without additional setup.
 
 ## Code & Naming Conventions
 
+### Data Transfer Objects (DTOs)
+
+Every type declared in a `*.dto` package carries the `DTO` suffix. This is a hard rule and applies
+to records, interfaces and enums alike, not just to the outer wrapper object.
+
+- Name DTOs after their role, for example `RouteDTO`, `RouteMetricsDTO` and `ErrorDTO`.
+- When the natural name is already taken by an outer wrapper, choose a distinct name for the inner
+  type rather than dropping the suffix.
+- The types in the `dto.geojson` package are the exception: they keep the names of the GeoJSON
+  object model they mirror (`Feature`, `Geometry`, `PointGeometry`, `LineStringGeometry`,
+  `RouteProperty` and `RouteSegmentProperty`).
+
 ### Controllers, Services and Repositories
 
 This section establishes naming guidelines for controllers, services and repositories, based on clarity,
@@ -394,18 +406,24 @@ public class UserWebController {
 }
 ```
 
-##### Web Layer Method Ordering
+##### Web Layer Endpoint Method Ordering
 
-To facilitate navigation between the code and the live documentation, the order of the methods
-within the Controller implementation must strictly follow the display order
-of the Swagger/OpenAPI web page.
+To make a controller easy to navigate, endpoint methods must use one deterministic route order.
+This rule applies to REST controllers and does not depend on the order in which springdoc renders
+the OpenAPI page.
 
-- **Sequence**: Methods should appear in the class in the same sequence they are rendered in the UI
-  (typically sorted by path and then by HTTP verb: `GET`, `POST`, `PUT`, `DELETE`).
-    - *Example*: A `GET` request for `/users` must appear before a `GET` request for `/users/{id}`.
-    - *Example*: `/users/active` must appear before `/users/{id}`.
-- **Grouping**: Do not scatter related endpoints; keep the code structure linear
-  to the documentation output.
+- **Route sequence**: order methods by request path, with the root path first, static path segments
+  before parameterized segments, and shorter paths before their descendants.
+    - *Example*: `GET /users` appears before `GET /users/{id}`.
+    - *Example*: `/users/active` appears before `/users/{id}`.
+- **HTTP verb sequence**: when multiple methods use the same path, order them `GET`, `POST`, `PUT`,
+  `PATCH`, `DELETE`.
+- **Grouping**: keep related endpoint methods together; do not scatter methods for the same route
+  across the class.
+- **Helpers**: place private helper methods after all endpoint methods and order them
+  alphabetically.
+- **Documentation**: keep each mapping annotation and its Javadoc directly attached to the method it
+  documents when moving methods.
 
 #### Service Layer
 
@@ -471,6 +489,16 @@ and ordering standard to improve internal code readability.
 1.  **Placement**: All private methods must be placed **after** all public methods of the class.
 2.  **Ordering**: Private methods must be ordered **alphabetically by their method name**. This
 provides the simplest and most predictable structure for implementation details.
+
+##### Private Inner Types
+
+Private inner types (classes, records, enums and interfaces) that support the enclosing class
+must follow a consistent placement and ordering standard:
+
+1. **Placement**: All private inner types must be placed **after** all methods of the enclosing
+   class (public and private).
+2. **Ordering**: Private inner types must be ordered **alphabetically by their type name**.
+3. **Javadoc**: Each private inner type must carry a Javadoc block describing its purpose.
 
 #### Repository Layer
 

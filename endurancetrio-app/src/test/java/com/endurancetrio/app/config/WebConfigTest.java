@@ -49,6 +49,7 @@ class WebConfigTest {
     assertEquals(2, registry.redirectCount);
   }
 
+  /** Test registry that counts redirect view controllers registered by {@link WebConfig}. */
   private static class TestViewControllerRegistry extends ViewControllerRegistry {
 
     private int redirectCount = 0;

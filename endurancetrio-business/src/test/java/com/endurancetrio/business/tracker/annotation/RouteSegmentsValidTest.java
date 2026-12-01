@@ -74,6 +74,7 @@ class RouteSegmentsValidTest {
   }
 
   @RouteSegmentsValid
+  /** Minimal annotated fixture used to read back the {@link RouteSegmentsValid} annotation. */
   private static class AnnotatedClass {
 
   }
