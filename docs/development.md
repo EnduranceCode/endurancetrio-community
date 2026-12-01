@@ -1347,29 +1347,88 @@ When writing integration tests that require a Spring context:
 
 ## Programmatic Version Management
 
+Tracker releases are versioned independently of any integrated repositories. The version is
+only incremented when the impact of changes justifies a new release.
+
 ### Version Update
 
-This project supports programmatic version updates across all Maven modules. It can be achieved
-replacing the label as appropriate in the below command and then executing it.
+The project provides the `set-version.sh` script to update the version across all Maven
+modules (POM files). Replace the placeholder in the command below and execute it:
 
 ```shell
-mvn versions:set -DnewVersion={VERSION_NUMBER}
+./set-version.sh {VERSION_NUMBER}
 ```
 
 > **Placeholder Definition**
 >
-> + **{VERSION_NUMBER}** : The new Sematic Version number to be applied across all Maven modules
+> + **{VERSION_NUMBER}** : The new Semantic Version number to be applied across all Maven modules.
 
-The changes applied with the above command can be reverted executing the following command:
+The script also accepts an optional `--commit` flag to automatically create a git commit:
 
 ```shell
-mvn versions:revert
+./set-version.sh {VERSION_NUMBER} --commit
 ```
 
-Or commited with the following command:
+To also create the release tag in one step, add the `--tag` flag. The tag is created locally
+only and is **not** pushed:
 
 ```shell
-mvn versions:commit
+./set-version.sh {VERSION_NUMBER} --commit --tag
+```
+
+To publish the commit and the tag to `origin`, add the `--push` flag. It pushes the current
+branch first, then pushes `tracker-v{VERSION_NUMBER}` if it exists locally and its commit is
+an ancestor of the branch:
+
+```shell
+./set-version.sh {VERSION_NUMBER} --commit --tag --push
+```
+
+Additional options:
+
+- `--dry-run` prints the planned actions without modifying any file or touching the remote.
+- `--remote <name>` uses a remote other than `origin` (default: `origin`).
+- `--tag-name <name>` overrides the tag name (default: `tracker-v<version>`).
+- `--push-only` skips version update, commit, and tag creation and only publishes the branch and
+  tag to `<remote>`. This is intended for publishing an already-created tag to a fork after that
+  fork has been synced:
+
+  ```shell
+  # 1. Release to origin
+  ./set-version.sh {VERSION_NUMBER} --commit --tag --push
+
+  # 2. After syncing the fork to origin, publish the tag to the fork
+  ./set-version.sh {VERSION_NUMBER} --push-only --remote community
+  ```
+
+  `--push-only` requires either a version number or `--tag-name`.
+
+`--tag` requires `--commit`, so the tag always points at the commit that contains the version
+change, and it refuses `-SNAPSHOT` versions, because tags represent released state only. It also
+aborts if the tag already exists locally or on the remote. The script refuses to run when the
+tracked working tree is dirty, and it fetches from the remote first so the existence and
+divergence checks are up to date. Re-running is safe: a commit with no staged changes is skipped
+instead of failing. See [Version Tagging](#version-tagging) for the tag name and message format.
+
+#### Manual fallback
+
+If you prefer to update the version manually (or need to revert changes), the Maven commands are
+still available:
+
+```shell
+./mvnw versions:set -DnewVersion={VERSION_NUMBER}
+```
+
+To revert uncommitted changes made by `versions:set`:
+
+```shell
+./mvnw versions:revert
+```
+
+To commit the changes made by `versions:set` (removes the backup files):
+
+```shell
+./mvnw versions:commit
 ```
 
 ### Version Tagging
@@ -1387,7 +1446,8 @@ the pattern:
 
 For example, version `1.0.0` is tagged as `tracker-v1.0.0`.
 
-Create an annotated tag with a release message:
+`./set-version.sh {VERSION_NUMBER} --commit --tag` performs the two steps below automatically. To do
+them manually, create an annotated tag with a release message:
 
 ```shell
 git tag -a tracker-vX.Y.Z -m "vX.Y.Z"
@@ -1398,3 +1458,11 @@ Push the tag to the remote repository:
 ```shell
 git push origin tracker-vX.Y.Z
 ```
+
+### Tag Rules
+
+- Tags are immutable
+- Tags represent released state only
+- Tags are the ONLY safe merge anchors for integration merges
+- Namespacing avoids tag collisions between integrated repositories (e.g., `tracker-vX.Y.Z`
+  tags in the Tracker repo)
