@@ -1491,6 +1491,9 @@ releases, their bodies and the published Docker images come from the organizatio
 `endurancetrio/endurancetrio-tracker` (remote `organization`); see
 [AGENTS.md](../AGENTS.md#tracker-release-topology-dual-repo) for the dual-repo topology.
 
+The `organization` remote is publish-only: code flows from `origin` to `organization`, never
+the other way. Do not pull, fetch or merge from it — plain `git pull` uses `origin/master`.
+
 Release notes are archived in [`docs/release-notes/`](release-notes) as `vX.Y.Z.md`. Each file is
 the verbatim body of the GitHub release published on the organization repository, which is the
 source of truth. See [AGENTS.md](../AGENTS.md#release-notes).

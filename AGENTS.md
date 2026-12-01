@@ -74,6 +74,7 @@ Entrypoint: `com.endurancetrio.app.TrackerApplication` (scans `com.endurancetrio
 - Release and image publishing repository: [`endurancetrio/endurancetrio-tracker`](https://github.com/endurancetrio/endurancetrio-tracker)
 - Deployment image: `ghcr.io/endurancetrio/endurancetrio-tracker`
 - GHCR credentials: `GHCR_USERNAME` and `GHCR_SECRET` are repository secrets on the organization repository (see `.github/workflows/publish-image.yml`)
+- Code flows one way: `origin` → `organization`. Never pull, fetch or merge code from `organization`; plain `git pull` targets `origin/master`. The organization remote exists only to publish releases and images.
 
 ## Planning and backlog (private repo)
 

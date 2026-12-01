@@ -137,12 +137,13 @@ None.
 
 2. **Locate the previous published release and verify the new version.** The release-notes
    range starts at the last published release on the organization repository, which is the
-   source of truth. Fetch tags from both remotes and list the published releases:
+   source of truth. Fetch source tags from `origin`, but read the organization repository by
+   API/`ls-remote` only — never fetch or pull its objects into this checkout:
 
    ```shell
    git fetch --tags origin
-   git fetch --tags organization
    gh release list -R endurancetrio/endurancetrio-tracker --limit 50
+   git ls-remote --tags "$(git remote get-url organization)" | grep -v '\^{}' | sed 's#.*/##' | sort -V | tail -n 1
    git tag --list 'tracker-v*' --sort=-version:refname | head -1
    printf '%s\n%s\n' "<latest-tag-without-prefix>" "<new-version>" | sort -V | tail -1
    ```
