@@ -36,9 +36,9 @@ on:
         required: true
         type: string
       ref:
-        description: 'Branch, tag, or SHA to build from (defaults to tracker)'
+        description: 'Branch, tag, or SHA to build from (defaults to master)'
         required: false
-        default: 'tracker'
+        default: 'master'
         type: string
 
 permissions:

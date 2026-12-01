@@ -54,7 +54,7 @@ HR_RE = re.compile(r"^---\s*$")
 BOLD_BULLET_RE = re.compile(r"^- \*\*[^*]+\*\* \u2014 \S")
 DEPLOY_RE = re.compile(
     r"^\*\*Deployment\*\*: the Docker image for this release is published as "
-    r"`ghcr\.io/endurancetrio/endurancetrio-community:(\d+\.\d+\.\d+)`\. "
+    r"`ghcr\.io/endurancetrio/endurancetrio-tracker:(\d+\.\d+\.\d+)`\. "
     r"Set `VERSION=(\d+\.\d+\.\d+)` in the deployment `\.env`\.$"
 )
 ACKNOWLEDGMENTS_RE = re.compile(r"^\*\*Acknowledgments\*\*: \S")

@@ -8,12 +8,13 @@ description: Create release notes for a new EnduranceTrio Tracker release under 
 Use this skill when a new EnduranceTrio Tracker release is being prepared. The output is a
 single Markdown file in `docs/release-notes/` whose full contents are copied and pasted,
 verbatim, into the GitHub release body on
-[`EnduranceCode/endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker).
-The file is committed, so `docs/release-notes/` is the public archive of every published release.
+[`endurancetrio/endurancetrio-tracker`](https://github.com/endurancetrio/endurancetrio-tracker).
+The organization repository is the source of truth for published releases and their bodies;
+`docs/release-notes/` is the committed archive of those bodies.
 
-The release itself is created manually. **Do not** create the GitHub release, create or push
-a tag, or bump the version. Those actions are out of scope. Commits follow the repository rule
-in `AGENTS.md`: only create one when explicitly instructed.
+The release itself is created manually on the organization repository. **Do not** create the
+GitHub release, create or push a tag, or bump the version. Those actions are out of scope.
+Commits follow the repository rule in `AGENTS.md`: only create one when explicitly instructed.
 
 `.github/RELEASE_NOTES_TEMPLATE.md` is the single source of truth for the section structure.
 Read it every time; never draft from memory. The bundled checker reads the same file, so a
@@ -22,8 +23,12 @@ future template edit is picked up automatically.
 ## Hard rules
 
 - Write the file at `docs/release-notes/vX.Y.Z.md`. The folder is committed, so the file must be
-  publishable as-is. A file for an already published release is never edited: replace it with the
-  published body if the two diverge.
+  publishable as-is. A file for an already published release is never edited: the published body
+  on the organization repository is the source of truth, so replace the local file with that
+  body if the two diverge.
+- Release notes cover the changes from the **last published release** on the organization
+  repository to the version being released, not merely from the latest tag. A tag can be cut
+  without a published release; its changes belong in the next published notes.
 - The file is the exact release body: no YAML frontmatter, no wrapping code fence, no
   instructions, no local paths and no HTML comments. Delete every template comment.
 - The first line is exactly `# EnduranceTrio Tracker REST API - Release vX.Y.Z` (space, hyphen,
@@ -130,31 +135,41 @@ None.
    ./mvnw -q help:evaluate -Dexpression=project.version -DforceStdout
    ```
 
-2. **Locate the previous release.** Fetch tags and compare versions:
+2. **Locate the previous published release and verify the new version.** The release-notes
+   range starts at the last published release on the organization repository, which is the
+   source of truth. Fetch tags from both remotes and list the published releases:
 
    ```shell
    git fetch --tags origin
+   git fetch --tags organization
+   gh release list -R endurancetrio/endurancetrio-tracker --limit 50
    git tag --list 'tracker-v*' --sort=-version:refname | head -1
-   printf '%s\n%s\n' "<latest-without-prefix>" "<new-version>" | sort -V | tail -1
+   printf '%s\n%s\n' "<latest-tag-without-prefix>" "<new-version>" | sort -V | tail -1
    ```
 
-   The new version must be greater than the latest `tracker-v*` tag. A release that is not
-   greater is a repeat; stop and ask. For the first release, use the full history.
+   From the release list, take the entry with the highest version (the list is not guaranteed
+   to be version-sorted). Its tag may use the historical `v` prefix or the current `tracker-v`
+   prefix. Record its tag as `PREVIOUS_RELEASE_TAG` and its local archive file as
+   `docs/release-notes/v<version>.md`. The new version must be greater than the latest
+   `tracker-v*` tag. A release that is not greater is a repeat; stop and ask. For the first
+   release, use the full history.
 
 3. **Collect everything shipped since that tag.** Inspect commits, merged pull requests and
    the diff:
 
    ```shell
-   git log --oneline --no-merges "tracker-v<latest>..HEAD"
-   git log --oneline --merges "tracker-v<latest>..HEAD"
-   git diff --stat "tracker-v<latest>..HEAD"
-   git log -1 --format=%cI tracker-v<latest>
+   git log --oneline --no-merges "${PREVIOUS_RELEASE_TAG}..HEAD"
+   git log --oneline --merges "${PREVIOUS_RELEASE_TAG}..HEAD"
+   git diff --stat "${PREVIOUS_RELEASE_TAG}..HEAD"
+   git log -1 --format=%cI "${PREVIOUS_RELEASE_TAG}"
    gh pr list --repo EnduranceCode/endurancetrio-tracker \
      --state merged --limit 100 --json number,title,mergedAt
    ```
 
-   Only include pull requests merged after the previous tag. Read the relevant pull request
-   bodies when a commit message is not enough. Skip anything outside the release range.
+   Only include pull requests merged after the previous published release tag. Read the
+   relevant pull request bodies when a commit message is not enough. Skip anything outside the
+   release range. This range may span several `tracker-v*` tags if some were cut but never
+   published; all shipped changes belong in the one notes file for the new release.
 
 4. **Classify each change.** Put it in the single best section:
 
@@ -190,7 +205,7 @@ None.
 
 ## Deliverables
 
-Report the file path, the release version, the previous tag used as the range start, the
-sections that received content, and the checker result. Also state the values needed for the
-manual GitHub release: title `vX.Y.Z`, tag `tracker-vX.Y.Z`. Do not create the release or
-tag.
+Report the file path, the release version, the previous published release (tag and version)
+used as the range start, the sections that received content, and the checker result. Also state
+that the release body is published on `endurancetrio/endurancetrio-tracker` with title `vX.Y.Z`
+and tag `tracker-vX.Y.Z`. Do not create the release or tag.

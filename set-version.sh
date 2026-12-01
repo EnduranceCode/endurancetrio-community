@@ -56,8 +56,8 @@ print_usage() {
     echo "  $0 0.5.0 --commit --tag"
     echo "  $0 0.5.0 --commit --tag --push"
     echo "  $0 0.5.0 --commit --tag --push --dry-run"
-    echo "  $0 0.5.0 --push-only --remote community"
-    echo "  $0 --push-only --tag-name tracker-v0.5.0 --remote community"
+    echo "  $0 0.5.0 --push-only --remote organization"
+    echo "  $0 --push-only --tag-name tracker-v0.5.0 --remote organization"
     exit 1
 }
 

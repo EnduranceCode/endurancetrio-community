@@ -68,6 +68,13 @@ Entrypoint: `com.endurancetrio.app.TrackerApplication` (scans `com.endurancetrio
 - Push with `git push origin tracker-vX.Y.Z`
 - Example: `tracker-v1.0.0`
 
+## Tracker release topology (dual-repo)
+
+- Source development repository: [`EnduranceCode/endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker)
+- Release and image publishing repository: [`endurancetrio/endurancetrio-tracker`](https://github.com/endurancetrio/endurancetrio-tracker)
+- Deployment image: `ghcr.io/endurancetrio/endurancetrio-tracker`
+- GHCR credentials: `GHCR_USERNAME` and `GHCR_SECRET` are repository secrets on the organization repository (see `.github/workflows/publish-image.yml`)
+
 ## Planning and backlog (private repo)
 
 The backlog for the whole EnduranceTrio ecosystem lives in GitHub Issues on the private repository
@@ -133,6 +140,13 @@ planning issue is the only specification.
 - Multi-stage build (`eclipse-temurin:25-jre-alpine`)
 - Runs as non-root user `endurancetrio` with PUID/PGID host mapping via entrypoint
 - Image published to `ghcr.io/endurancetrio/endurancetrio-tracker`
+
+## Release notes
+
+Published release notes are archived in [`docs/release-notes/`](docs/release-notes) as `vX.Y.Z.md`,
+one file per release. Each file is the verbatim body of the GitHub release published from
+`endurancetrio/endurancetrio-tracker`, so a published file is never edited; if the two diverge,
+the published body wins.
 
 ## Commit messages
 

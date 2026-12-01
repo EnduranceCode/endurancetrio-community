@@ -33,8 +33,8 @@ file, so a future template edit is picked up automatically.
   subsection with at least one `- **Area** — explanation` bullet (em dash `—`).
 - The title is imperative, sentence case, without a Conventional Commits prefix and
   without a trailing period. Target 72 characters or fewer; 100 is the hard limit.
-- The pull request targets `tracker` on `EnduranceCode/endurancetrio-tracker` (the
-  `origin` remote). Never target the `community` remote, which is release-only.
+- The pull request targets `master` on `EnduranceCode/endurancetrio-tracker` (the
+  `origin` remote). Never target the `organization` remote, which is release-only.
 - Never create a commit, push, merge or close a pull request unless the user asked for
   that action. This skill publishes the pull request; it does not change the code.
 - Never claim a build or test result that was not actually observed in this session.
@@ -124,14 +124,14 @@ Include only for UI changes and only with real images. Delete the section otherw
 ## Procedure
 
 1. **Confirm the preconditions.** The working tree must be clean and the current branch
-   must contain commits relative to `origin/tracker`. If there are uncommitted changes or
+   must contain commits relative to `origin/master`. If there are uncommitted changes or
    no commits, stop and ask the user; do not commit as part of this skill.
 
    ```shell
-   git fetch origin tracker
+   git fetch origin master
    git status --short --branch
-   git log --oneline origin/tracker..HEAD
-   git diff --stat origin/tracker...HEAD
+   git log --oneline origin/master..HEAD
+   git diff --stat origin/master...HEAD
    ```
 
 2. **Read the current template and inspect the change.** Read
@@ -164,7 +164,7 @@ Include only for UI changes and only with real images. Delete the section otherw
 
    gh pr create \
      --repo EnduranceCode/endurancetrio-tracker \
-     --base tracker \
+     --base master \
      --head "$(git branch --show-current)" \
      --title "<validated title>" \
      --body-file /tmp/opencode/pr-body-<branch>.md

@@ -1415,7 +1415,7 @@ Additional options:
   ./set-version.sh {VERSION_NUMBER} --commit --tag --push
 
   # 2. After syncing the fork to origin, publish the tag to the fork
-  ./set-version.sh {VERSION_NUMBER} --push-only --remote community
+  ./set-version.sh {VERSION_NUMBER} --push-only --remote organization
   ```
 
   `--push-only` requires either a version number or `--tag-name`.
@@ -1483,6 +1483,17 @@ git push origin tracker-vX.Y.Z
 - Tags are the ONLY safe merge anchors for integration merges
 - Namespacing avoids tag collisions between integrated repositories (e.g., `tracker-vX.Y.Z`
   tags in the Tracker repo)
+
+### Release publication
+
+Code and release tags are pushed to `origin` (`EnduranceCode/endurancetrio-tracker`). GitHub
+releases, their bodies and the published Docker images come from the organization repository
+`endurancetrio/endurancetrio-tracker` (remote `organization`); see
+[AGENTS.md](../AGENTS.md#tracker-release-topology-dual-repo) for the dual-repo topology.
+
+Release notes are archived in [`docs/release-notes/`](release-notes) as `vX.Y.Z.md`. Each file is
+the verbatim body of the GitHub release published on the organization repository, which is the
+source of truth. See [AGENTS.md](../AGENTS.md#release-notes).
 
 ## SonarQube Cloud Configuration
 
