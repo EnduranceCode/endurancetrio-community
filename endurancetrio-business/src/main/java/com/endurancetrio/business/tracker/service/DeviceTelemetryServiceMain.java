@@ -31,11 +31,15 @@ import com.endurancetrio.data.tracker.repository.DeviceTelemetryRepository;
 import com.endurancetrio.data.tracker.repository.TrackerAccountRepository;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DeviceTelemetryServiceMain implements DeviceTelemetryService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(DeviceTelemetryServiceMain.class);
 
   private final TrackerAccountRepository trackerAccountRepository;
   private final DeviceTelemetryRepository deviceTelemetryRepository;
@@ -57,11 +61,18 @@ public class DeviceTelemetryServiceMain implements DeviceTelemetryService {
     TrackerAccount accountReference = trackerAccountRepository.getReferenceById(owner);
 
     DeviceTelemetry deviceTelemetry = deviceTelemetryMapper.map(deviceTelemetryDTO, null);
+
+    if (deviceTelemetry == null) {
+      String errorMsg = "The telemetry data to save is invalid (null)";
+      LOG.error(errorMsg);
+      throw new EnduranceTrioException(new ErrorDTO(EnduranceTrioError.BAD_REQUEST, errorMsg));
+    }
+
     deviceTelemetry.setAccount(accountReference);
 
     try {
       return deviceTelemetryMapper.map(deviceTelemetryRepository.save(deviceTelemetry));
-    } catch (EntityNotFoundException exception) {
+    } catch (EntityNotFoundException _) {
       throw new EnduranceTrioException(new ErrorDTO(EnduranceTrioError.NOT_FOUND));
     }
   }

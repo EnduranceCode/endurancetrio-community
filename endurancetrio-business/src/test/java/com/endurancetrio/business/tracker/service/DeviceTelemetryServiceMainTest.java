@@ -135,8 +135,9 @@ class DeviceTelemetryServiceMainTest {
   void saveWithNonExistingAccount() {
 
     String owner = "doe";
+    TrackerAccount nonExistingAccount = mock(TrackerAccount.class);
 
-    when(trackerAccountRepository.getReferenceById(owner)).thenReturn(mock(TrackerAccount.class));
+    when(trackerAccountRepository.getReferenceById(owner)).thenReturn(nonExistingAccount);
     when(deviceTelemetryMapper.map(inputDTO, null)).thenReturn(mockDeviceTelemetry);
     when(deviceTelemetryRepository.save(mockDeviceTelemetry)).thenThrow(new EntityNotFoundException());
 
@@ -151,6 +152,24 @@ class DeviceTelemetryServiceMainTest {
 
     assertEquals(EnduranceTrioError.NOT_FOUND.getCode(), result.getCode());
     assertEquals(EnduranceTrioError.NOT_FOUND.getMessage(), result.getMessage());
+  }
+
+  @Test
+  void saveWithNullDTO() {
+
+    when(trackerAccountRepository.getReferenceById(OWNER)).thenReturn(mockTrackerAccount);
+    when(deviceTelemetryMapper.map(null, null)).thenReturn(null);
+
+    EnduranceTrioException result = assertThrows(EnduranceTrioException.class, () -> underTest.save(OWNER, null));
+
+    verify(trackerAccountRepository, times(1)).getReferenceById(OWNER);
+    verify(deviceTelemetryMapper, times(1)).map(null, null);
+    verify(deviceTelemetryRepository, never()).save(any());
+    verify(deviceTelemetryMapper, never()).map(any(DeviceTelemetry.class));
+
+    String errorMsg = "The telemetry data to save is invalid (null)";
+    assertEquals(EnduranceTrioError.BAD_REQUEST.getCode(), result.getCode());
+    assertEquals(errorMsg, result.getMessage());
   }
 
   @Test

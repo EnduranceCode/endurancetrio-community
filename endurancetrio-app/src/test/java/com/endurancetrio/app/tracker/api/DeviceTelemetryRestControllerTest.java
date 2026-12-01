@@ -23,6 +23,7 @@ package com.endurancetrio.app.tracker.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
@@ -114,20 +115,20 @@ class DeviceTelemetryRestControllerTest {
   }
 
   private static Authentication createMockAuthentication() {
-    Authentication authentication = org.mockito.Mockito.mock(Authentication.class);
+    Authentication authentication = mock(Authentication.class);
     when(authentication.getName()).thenReturn(OWNER);
     when(authentication.isAuthenticated()).thenReturn(true);
     return authentication;
   }
 
   private static SecurityContext createMockSecurityContext(Authentication authentication) {
-    SecurityContext context = org.mockito.Mockito.mock(SecurityContext.class);
+    SecurityContext context = mock(SecurityContext.class);
     when(context.getAuthentication()).thenReturn(authentication);
     return context;
   }
 
   private static SecurityContext mockSecurityContextWithNullAuthentication() {
-    SecurityContext context = org.mockito.Mockito.mock(SecurityContext.class);
+    SecurityContext context = mock(SecurityContext.class);
     when(context.getAuthentication()).thenReturn(null);
     return context;
   }

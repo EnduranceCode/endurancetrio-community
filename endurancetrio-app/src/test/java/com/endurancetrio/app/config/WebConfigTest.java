@@ -29,7 +29,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.web.servlet.config.annotation.RedirectViewControllerRegistration;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 
-@NullMarked
 class WebConfigTest {
 
   @Test
@@ -43,6 +42,7 @@ class WebConfigTest {
   }
 
   /** Test registry that counts redirect view controllers registered by {@link WebConfig}. */
+  @NullMarked
   private static class TestViewControllerRegistry extends ViewControllerRegistry {
 
     private int redirectCount = 0;
@@ -58,7 +58,6 @@ class WebConfigTest {
     ) {
       redirectCount++;
       return super.addRedirectViewController(urlPath, redirectUri);
-
     }
   }
 }
