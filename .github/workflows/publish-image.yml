@@ -35,6 +35,11 @@ on:
         description: 'Suffix to append to the image tag (e.g., bugfix-123)'
         required: true
         type: string
+      ref:
+        description: 'Branch, tag, or SHA to build from (defaults to tracker)'
+        required: false
+        default: 'tracker'
+        type: string
 
 permissions:
   contents: read
@@ -50,12 +55,17 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/checkout@v5
         with:
-          java-version: '21'
+          # For workflow_dispatch: checkout the user-specified ref.
+          # For release events: github.event.inputs is undefined, so
+          # fall back to github.sha (the release commit).
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.ref || github.sha }}
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
           distribution: 'temurin'
           cache: 'maven'
 
@@ -63,7 +73,7 @@ jobs:
         run: ./mvnw package
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.GHCR_USERNAME }}
@@ -71,7 +81,7 @@ jobs:
 
       - name: Extract metadata (tags, labels) for Docker
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
@@ -85,12 +95,13 @@ jobs:
           labels: |
             org.opencontainers.image.vendor=EnduranceTrio
             org.opencontainers.image.authors=Ricardo do Canto <https://github.com/EnduranceCode>
-            org.opencontainers.image.source=https://github.com/endurancetrio/endurancetrio-tracker
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
+          pull: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
