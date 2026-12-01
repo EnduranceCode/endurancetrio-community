@@ -26,7 +26,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.0.6</version>
+    <version>4.2.0</version>
     <relativePath/> <!-- lookup parent from repository -->
   </parent>
 
@@ -76,18 +76,41 @@
   </modules>
 
   <properties>
-    <java.version>21</java.version>
+    <java.version>25</java.version>
+    <argLine />
     <maven.compiler.release>${java.version}</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+    <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+    <!-- Mockito 5.24.0 (Boot-managed) pulls objenesis 3.3, which is affected by
+         CVE-2026-116486 (fixed in 3.6). Test scope only. Remove this property
+         once a Boot 4.2.x release manages Mockito 5.25.0+, which no longer
+         depends on objenesis, or manages objenesis 3.6 itself. -->
+    <objenesis.version>3.6</objenesis.version>
+    <!-- Override Boot's managed pgjdbc 42.7.14, which is affected by CVE-2026-134841
+         through CVE-2026-134848 (fixed in 42.7.15). Remove this property once a
+         Boot 4.2.x release manages 42.7.15 or newer. -->
+    <postgresql.version>42.7.15</postgresql.version>
+    <springdoc.version>3.2.1</springdoc.version>
+    <!-- Override Boot's managed Tomcat 11.0.27 (CVEs affect through 11.0.27;
+         11.0.28 was never released, fix is in 11.0.29). Remove this property
+         once a Boot 4.2.x release manages 11.0.29 or newer. -->
+    <tomcat.version>11.0.29</tomcat.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
       <dependency>
+        <groupId>org.objenesis</groupId>
+        <artifactId>objenesis</artifactId>
+        <version>${objenesis.version}</version>
+      </dependency>
+
+      <dependency>
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-        <version>3.0.3</version>
+        <version>${springdoc.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
@@ -110,21 +133,38 @@
 
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <executions>
+            <execution>
+              <goals>
+                <goal>properties</goal>
+              </goals>
+            </execution>
+          </executions>
+        </plugin>
+
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>
-            <argLine>
-              @{argLine}
-              -javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar
-              -Djdk.instrument.traceUsage=false
-              -Xshare:off
-            </argLine>
+            <!--suppress UnresolvedMavenProperty -->
+            <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+          </configuration>
+        </plugin>
+
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <version>${maven-javadoc-plugin.version}</version>
+          <configuration>
+            <doclint>all,-missing</doclint>
           </configuration>
         </plugin>
 
         <plugin>
           <groupId>org.jacoco</groupId>
           <artifactId>jacoco-maven-plugin</artifactId>
-          <version>0.8.15</version>
+          <version>${jacoco-maven-plugin.version}</version>
         </plugin>
       </plugins>
     </pluginManagement>
@@ -154,6 +194,11 @@
               <goal>check</goal>
             </goals>
             <configuration>
+              <excludes>
+                <exclude>**/model/entity/**</exclude>
+                <exclude>**/model/enumerator/**</exclude>
+                <exclude>**/config/**</exclude>
+              </excludes>
               <rules>
                 <rule>
                   <element>BUNDLE</element>

@@ -36,19 +36,22 @@ logging:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] [%-5level] %logger{36} - %msg%n"
 
 management:
-  endpoints:
-    web:
-      exposure:
-        include: health,metrics,info
   endpoint:
     health:
       show-details: always
     metrics:
       enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,info
 
 server:
-  forward-headers-strategy: native
   port: 8081
+  request:
+    header:
+      forwarded:
+        strategy: web-server
 
 spring:
   application:
@@ -60,15 +63,15 @@ spring:
   datasource:
     driver-class-name: org.postgresql.Driver
     hikari:
-      pool-name: EnduranceTrio-HikariPool
       auto-commit: false
       connection-test-query: SELECT 1
       connection-timeout: 30000
       idle-timeout: 600000
       keepalive-time: 300000
-      maximum-pool-size: 3
       max-lifetime: 1800000
+      maximum-pool-size: 3
       minimum-idle: 1
+      pool-name: EnduranceTrio-HikariPool
       transaction-isolation: TRANSACTION_READ_COMMITTED
 
   flyway:

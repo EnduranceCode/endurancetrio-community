@@ -1,7 +1,7 @@
 # EnduranceTrio Tracker REST API
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.0-brightgreen?logo=springboot)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-brightgreen?logo=springboot)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
@@ -29,7 +29,7 @@
 ## Introduction
 
 **EnduranceTrio Tracker** is a modern REST API designed for managing IoT device telemetry. Built
-with Java 21 and Spring Boot 4, the service provides a scalable and secure solution for submitting
+with Java 25 and Spring Boot 4, the service provides a scalable and secure solution for submitting
 and retrieving devices telemetry data using API key authentication. It is ideal for applications
 such as fleet management, asset tracking, and general IoT device monitoring.
 
@@ -135,10 +135,10 @@ to the [Development Guide](./docs/development.md).
 
 ### Quick Start
 
-1. **Prerequisites**: Java 21, Maven, PostgreSQL
+1. **Prerequisites**: Java 25, Maven, PostgreSQL
 2. **Clone**: `git clone git@github.com:EnduranceCode/endurancetrio-tracker.git`
 3. **Configure**: Set up `application-secrets.yaml` from template
-4. **Build**: `mvn clean install`
+4. **Build**: `./mvnw clean install`
 5. **Run**: Use `./launch-app.sh` or the provided IntelliJ run configuration
 
 > See the [full Development Guide](./docs/development.md) for comprehensive instructions.

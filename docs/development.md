@@ -15,15 +15,15 @@ an overview of the project, see the [main README.md](../README.md).
 
 ## Technology Stack
 
-- **Java 21** - Latest LTS version for optimal performance and features
-- **Spring Boot 4.0.0** - Modern application framework with latest stable features
+- **Java 25** - Latest LTS version for optimal performance and features
+- **Spring Boot 4.2.0** - Modern application framework with latest stable features
 - **Spring Data JPA** - Robust data persistence and repository abstraction
 - **PostgreSQL 18** - An advanced Open Source Relational Database for data persistence
 - **H2 Database** - In-memory database for testing
 - **Flyway** - Database migration and version control
 - **Spring Security** - API key authentication and security configuration
 - **SpringDoc OpenAPI** - Automated Swagger/OpenAPI documentation generation
-- **Maven** - Dependency management and build automation
+- **Maven 3.10.2** - Dependency management and build automation (pinned by the Maven wrapper)
 
 ## API Key Management
 
@@ -260,7 +260,7 @@ SELECT * FROM information_schema.role_table_grants  WHERE grantee = '{USERNAME}'
 
 ### 1. Prerequisites
 
-- [Java 21](https://javaalmanac.io/jdk/21/) or higher
+- [Java 25](https://javaalmanac.io/jdk/25/) or higher
 - [Apache Maven](https://maven.apache.org/)
 - [PostgreSQL](https://www.postgresql.org/)
 
@@ -297,8 +297,15 @@ From the repository root, run the following command to compile the application a
 its dependencies:
 
 ```shell
-mvn clean install
+./mvnw clean install
 ```
+
+The Maven version is pinned by `.mvn/wrapper/maven-wrapper.properties` and is currently **3.10.2**.
+Maven 3.10 moved to Maven Resolver 2.x, aligning dependency resolution with Maven 4, so this pin is
+kept in step with the Java and Spring Boot versions. Under Resolver 2 you may see two harmless
+`Could not transfer metadata /.meta/prefixes.txt ... HTTP Status: 401` warnings from repositories
+declared in Flyway's transitive POMs. They are an upstream prefix-file discovery issue
+([apache/maven#13050](https://github.com/apache/maven/issues/13050)) and do not affect resolution.
 
 ### 5. Run the application
 

@@ -9,6 +9,7 @@ an overview of the project, see the [main README.md](../README.md).
 2. [Server Setup](#server-setup)
 3. [Reverse Proxy Setup](#reverse-proxy-setup)
 4. [SSL Certificate](#ssl-certificate)
+5. [Monitoring](#monitoring)
 
 The **EnduranceTrio Tracker** REST API is optimized for containerized deployments using
 [Docker](https://www.docker.com/). The project includes a robust CI/CD pipeline
@@ -17,7 +18,7 @@ Container Registry ([GHCR](https://github.com/orgs/endurancetrio/packages)).
 
 ## Container Architecture
 
-The deployment uses a lightweight Alpine-based image (`eclipse-temurin:21-jre-alpine`) optimized
+The deployment uses a lightweight Alpine-based image (`eclipse-temurin:25-jre-alpine`) optimized
 for security and performance.
 
 Key features of the container setup include:
@@ -102,6 +103,9 @@ The `.env` file manages environment-specific configurations and secrets.
 | `PUID`                   | User ID under which the container process runs     | Yes      |
 | `PGID`                   | Group ID under which the container process runs    | Yes      |
 | `TRACKER_EXT_PORT`       | The host port mapped to the API (e.g., `8080`)     | Yes      |
+| `TRACKER_INT_PORT`       | The container port the application listens on (default `8081`) | Optional |
+| `JAVA_XMS`               | Initial JVM heap size (default `512m`)             | Optional |
+| `JAVA_XMX`               | Maximum JVM heap size (default `1024m`)            | Optional |
 | `SPRING_PROFILES_ACTIVE` | Spring profile (e.g., `dev` or `prod`)             | Yes      |
 | `DB_URL`                 | Datasource URL                                     | Yes      |
 | `DB_USERNAME`            | Database username                                  | Yes      |
@@ -180,6 +184,11 @@ the following redirects:
 - `domain` -> `localhost:<PORT>/`
 - `api subdomain` -> `localhost:<PORT>/api/`
 - `openapi subdomain` -> `localhost:<PORT>/swagger-ui/index.html`
+
+The template also applies security response headers on every virtual host
+(`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`) and sets the `X-Robots-Tag`
+header (`index, follow` for the main domain and `noindex, nofollow` for the `api` and `openapi`
+subdomains).
 
 To use the [provided template](../apache/vhost-template.conf), execute the following command:
 
@@ -317,3 +326,20 @@ script includes the new domain (or subdomain), execute the following command:
 ```shell
 sudo certbot renew --dry-run
 ```
+
+## Monitoring
+
+### JVM GC logs
+
+GC logging is enabled by default in the container entrypoint script. Logs are written to:
+
+- `/opt/endurancetrio-tracker/logs/gc.log`
+
+The JVM heap size defaults to `512m` initial (`JAVA_XMS`) and `1024m` maximum (`JAVA_XMX`).
+Override either variable in the `.env` file to match the host's available memory. The log file
+is rotated automatically: up to 5 files of 10 MB each, so the log directory will not grow
+unbounded. The container GC log lands in the host directory mounted at `./logs` by the
+provided Docker Compose configuration.
+
+The file is rotated automatically: up to 5 files of 10 MB each. Use these logs to investigate
+GC pauses and memory pressure. For overall system CPU and memory usage, use `htop`.

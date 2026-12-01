@@ -63,7 +63,6 @@ public class TrackerAccountInitializer {
    * <p>
    * This method is automatically triggered when the application is fully started and ready. It
    * performs the following steps:
-   * <p>
    * <ol>
    *   <li>Validates that both owner and hash configuration are present</li>
    *   <li>Checks if an account with the same owner already exists</li>

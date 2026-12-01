@@ -2,7 +2,7 @@
 
 ## Project
 
-Spring Boot 4 / Java 21 multi-module Maven project. REST API for IoT device telemetry tracking with
+Spring Boot 4 / Java 25 multi-module Maven project. REST API for IoT device telemetry tracking with
 API key auth.
 
 ## Modules (dependency order: data -> business -> app)
@@ -87,7 +87,7 @@ Entrypoint: `com.endurancetrio.app.TrackerApplication` (scans `com.endurancetrio
 
 ## Docker
 
-- Multi-stage build (`eclipse-temurin:21-jre-alpine`)
+- Multi-stage build (`eclipse-temurin:25-jre-alpine`)
 - Runs as non-root user `endurancetrio` with PUID/PGID host mapping via entrypoint
 - Image published to `ghcr.io/endurancetrio/endurancetrio-tracker`
 
