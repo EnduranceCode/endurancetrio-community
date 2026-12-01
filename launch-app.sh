@@ -25,4 +25,4 @@ echo "--------------------------------------------------------------------------
 echo -e "[\e[34mINFO\e[0m] Starting EnduranceTrio Tracker Application..."
 echo "------------------------------------------------------------------------------------------------------------------------"
 echo
-./mvnw spring-boot:run -pl endurancetrio-app -Dspring-boot.run.profiles=local
+./mvnw spring-boot:run -pl endurancetrio-app -Dspring-boot.run.profiles=local -Dspring-boot.run.jvmArguments="-Duser.timezone=UTC"
