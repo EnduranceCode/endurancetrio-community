@@ -54,7 +54,7 @@ repository. The label and target line state where the work lands.
   named by the label, not in whichever repository the session happens to have open. Community paths
   are checked locally; tracker and workbench paths with
   `gh api repos/<owner>/<name>/contents/<path>?ref=<branch>` or a temporary worktree under
-  `/tmp/opencode/`. The tracker's default branch is `tracker`; the workbench's is `master`.
+  `/tmp/opencode/`. The tracker's default branch is `master`; the workbench's is `master`.
 - **Never invent detail.** Every statement in the draft must come from one of three sources:
     1. the provided issue (title, body, labels or other explicit content);
     2. the codebase, verified by search (paths, classes, methods, existing behaviour);

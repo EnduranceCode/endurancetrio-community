@@ -88,7 +88,7 @@ git fetch tracker --tags
 git merge tracker-vX.Y.Z --no-commit --no-ff
 ```
 
-> **Important:** Always merge from a release tag, never from `tracker/tracker` directly.
+> **Important:** Always merge from a release tag, never from `tracker/master` directly.
 > The `--no-commit` and `--no-ff` flags allow you to review the merge before committing,
 > which is crucial for resolving conflicts and ensuring the merge is clean.
 
