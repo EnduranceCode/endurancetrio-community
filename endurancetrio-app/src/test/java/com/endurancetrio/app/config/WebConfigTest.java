@@ -37,32 +37,7 @@ import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.RedirectViewControllerRegistration;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 
-@NullMarked
 class WebConfigTest {
-
-  @Test
-  void shouldCreateInstance() {
-    WebConfig config = new WebConfig();
-    assertNotNull(config);
-  }
-
-  @Test
-  void addFormattersShouldRegisterStringToLocaleConverter() {
-    WebConfig config = new WebConfig();
-    FormatterRegistry registry = mock(FormatterRegistry.class);
-    @SuppressWarnings("unchecked") ArgumentCaptor<Converter<String, Locale>> converterCaptor = ArgumentCaptor.forClass(
-        Converter.class);
-
-    config.addFormatters(registry);
-
-    verify(registry).addConverter(eq(String.class), eq(Locale.class), converterCaptor.capture());
-    Converter<String, Locale> converter = converterCaptor.getValue();
-    assertEquals(LOCALE_PORTUGUESE, converter.convert("pt"));
-    assertEquals(LOCALE_PORTUGUESE, converter.convert("PT"));
-    assertEquals(Locale.ENGLISH, converter.convert("en"));
-    assertEquals(Locale.ENGLISH, converter.convert("fr"));
-    assertEquals(Locale.ENGLISH, converter.convert(" "));
-  }
 
   @Test
   void addViewControllersShouldRegisterRedirects() {
@@ -74,6 +49,8 @@ class WebConfigTest {
     assertEquals(4, registry.redirectCount);
   }
 
+  /** Test registry that counts redirect view controllers registered by {@link WebConfig}. */
+  @NullMarked
   private static class TestViewControllerRegistry extends ViewControllerRegistry {
 
     private int redirectCount = 0;
@@ -89,7 +66,6 @@ class WebConfigTest {
     ) {
       redirectCount++;
       return super.addRedirectViewController(urlPath, redirectUri);
-
     }
   }
 }

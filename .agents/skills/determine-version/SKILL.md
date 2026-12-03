@@ -15,10 +15,12 @@ mechanism used to change version numbers.
 
 ## Hard rules
 
-- **Published release is canonical.** The latest GitHub release on
-  `endurancetrio/endurancetrio-community` defines the last released version. If the local/remote
-  `community-v*` tags or the current POM version disagree with it, stop and report the
-  discrepancy before proposing anything.
+- **Single version baseline.** The **version baseline** is the latest local/origin `community-v*`
+  tag together with the root `pom.xml` version. It defines the current version and is the SemVer
+  baseline for the next version. Release notes are a separate concern: the `create-release-notes`
+  skill starts them from the last published release on the organization repository, which may be
+  older than the version baseline when a tag was cut but not published. Stop only when the local
+  tag, origin tag and POM version disagree with one another.
 - **SemVer only.** Versions are `MAJOR.MINOR.PATCH` (release, no `-SNAPSHOT`, no build
   metadata) unless the user explicitly overrides. `0.x.y` is still treated numerically.
 - **Evidence first.** The bump level (major/minor/patch) is derived from the commits and file
@@ -37,9 +39,12 @@ mechanism used to change version numbers.
 
 ## Remotes and naming conventions
 
-- Release/publish repository: `endurancetrio/endurancetrio-community` (remote `community`).
-- Source development repository: `EnduranceCode/endurancetrio-community` (remote `origin`).
-- Release tags are prefixed `community-v` (e.g. `community-v0.3.8`). Tracker tags
+- Code repository: `EnduranceCode/endurancetrio-community` (remote `origin`) — where code and tags
+  are pushed from this checkout.
+- Release repository: `endurancetrio/endurancetrio-community` — the organisation account where
+  GitHub releases and release notes are published. It is a fork of the code repository and is
+  not consulted for version determination; see `AGENTS.md` for the dual-repo topology.
+- Source tags are prefixed `community-v` (e.g. `community-v0.4.2`). Tracker tags
   (`tracker-v*`) are out of scope and must be ignored.
 - The POM version lives at the root `pom.xml` (`<version>` directly under `<project>`, not the
   Spring Boot parent version).
@@ -51,15 +56,13 @@ mechanism used to change version numbers.
 ```shell
 git rev-parse --is-inside-work-tree
 git remote -v
-gh auth status
 command -v set-version.sh || test -x ./set-version.sh
 ```
 
-Stop if not inside a work tree, if `gh` is not authenticated, or if `set-version.sh` is missing.
-Record which remotes exist (`origin`, `community`); if `community` is missing, note it and rely
-on GitHub for the published side.
+Stop if not inside a work tree or if `set-version.sh` is missing. Confirm `origin` exists; no
+other remote is needed for version determination.
 
-### 2. Find the last released version
+### 2. Find the version baseline
 
 Gather, in parallel where possible:
 
@@ -69,37 +72,26 @@ git tag -l 'community-v*' | sort -V | tail -n 1
 
 # Latest origin community tag
 git ls-remote --tags origin 'refs/tags/community-v*' | grep -v '\^{}' | sed 's#.*/##' | sort -V | tail -n 1
-
-# Latest community-remote community tag (if remote exists)
-git ls-remote --tags community 'refs/tags/community-v*' 2>/dev/null | grep -v '\^{}' | sed 's#.*/##' | sort -V | tail -n 1
-
-# Latest published GitHub release
-gh release list -R endurancetrio/endurancetrio-community --limit 50
 ```
 
-From the release list, take the entry whose tag starts with `community-v` with the highest
-version (the list is not guaranteed to be version-sorted). Record its tag name as
-`PUBLISHED_TAG` and its version as `PUBLISHED_VERSION`.
+Let `LAST_TAG` be the maximum version among the tags found on local/origin. Let
+`LAST_VERSION` be `LAST_TAG` with the `community-v` prefix stripped. This is the version baseline.
+The organization repository and published releases are not consulted here; release-note range
+determination belongs to the `create-release-notes` skill.
 
-Let `LAST_TAG` be the maximum version among the tags found on local/origin/community. Let
-`LAST_VERSION` be `LAST_TAG` with the `community-v` prefix stripped.
-
-### 3. Alignment check (stop on mismatch)
+### 3. Alignment check (stop on tag/POM mismatch)
 
 Resolve the commit SHA for `LAST_TAG` on each side and compare:
 
 ```shell
 git rev-parse "refs/tags/${LAST_TAG}^{commit}"                 # local
 git ls-remote origin "refs/tags/${LAST_TAG}^{}" | awk '{print $1}' # origin (peeled)
-git ls-remote community "refs/tags/${LAST_TAG}^{}" 2>/dev/null | awk '{print $1}'
 ```
 
-For an annotated tag, peel it (`^{commit}`) before comparing. Also compare `LAST_TAG` against
-`PUBLISHED_TAG`:
+For an annotated tag, peel it (`^{commit}`) before comparing. The version baseline requires:
 
-- `LAST_TAG` must equal `PUBLISHED_TAG`.
-- The local/origin/community SHAs for `LAST_TAG` must all agree (when a side lacks the tag,
-  report it as missing rather than a mismatch).
+- The local and `origin` SHAs for `LAST_TAG` must agree (when a side lacks the tag, report it as
+  missing rather than a mismatch).
 - The current POM version must equal `LAST_VERSION`:
 
   ```shell
@@ -107,14 +99,15 @@ For an annotated tag, peel it (`^{commit}`) before comparing. Also compare `LAST
   ```
 
   (This matches the project version, which is the first `<version>` after `<artifactId>`; verify
-  by reading the surrounding lines.)
+  by reading the surrounding lines — the first `<version>` in the file is usually the Spring Boot
+  parent version.)
 
-If any of these disagree, **stop**. Report a table of: side, tag found, commit SHA, POM version,
-published release tag. Ask the user how to reconcile before proceeding. Do not propose a version
-while the alignment is broken.
+If any of these disagree, **stop**. Report a table of: side, tag found, commit SHA and POM
+version. Ask the user how to reconcile before proceeding. Do not propose a version while the
+version baseline is broken.
 
-If everything agrees, record `BASE_TAG = LAST_TAG` and `BASE_VERSION = LAST_VERSION`. These are
-the SemVer baseline.
+Record `BASE_TAG = LAST_TAG` and `BASE_VERSION = LAST_VERSION`. These are the SemVer baseline.
+Release notes are a separate deliverable of the `create-release-notes` skill.
 
 ### 4. Analyse the changes since the baseline
 
@@ -173,7 +166,7 @@ Compute the candidate from `BASE_VERSION` (`X.Y.Z`):
 
 Present the proposal to the user with:
 
-- `BASE_VERSION` (the last released version) and `BASE_TAG`.
+- `BASE_VERSION` (the current tagged version) and `BASE_TAG`.
 - The commit count and the list of commits since the baseline (or a condensed, grouped list if
   long).
 - The changed-files summary.
@@ -269,8 +262,8 @@ Report:
 
 ## Deliverables
 
-- A verified alignment between the last community tag, the origin/community remotes and the
-  last published GitHub release (or a clear discrepancy report).
+- A verified version baseline: the last `community-v*` tag agreeing across local and `origin` and
+  matching the POM version. Published releases and release notes are out of scope here.
 - A SemVer-based version proposal with evidence and rationale, confirmed by the user.
 - On authorization, one version-bump commit (and annotated tag, optionally pushed to origin)
   created solely by `set-version.sh`, with a verification report.

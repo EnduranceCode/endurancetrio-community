@@ -9,7 +9,7 @@ Use this skill when the user gives an issue from
 [`endurancetrio/endurancetrio-planning`](https://github.com/endurancetrio/endurancetrio-planning)
 that is in the **Inbox** column of the
 [EnduranceTrio Planning board](https://github.com/orgs/endurancetrio/projects/1), and asks for a
-draft in `tasks/` following `.github/ISSUE_TEMPLATE/backlog-item.md`.
+draft in `tasks/` following the planning repository backlog template (`.github/ISSUE_TEMPLATE/backlog-item.md` in `endurancetrio/endurancetrio-planning`).
 
 The issue may be a **Quick capture** (`capture.md`) with only a one- or two-line `## Idea`, or a
 partly triaged item. Either way the goal is a draft that can be handed to a junior developer or

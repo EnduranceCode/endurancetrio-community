@@ -61,6 +61,7 @@ public class AppSecurityConfig {
   private static final String API_PATTERN = "/api/**";
   private static final String API_DOCS_PATTERN = "/v3/api-docs/**";
   private static final String SWAGGER_UI_PATTERN = "/swagger-ui/**";
+  private static final String TRACKER_PATTERN = "/tracker/**";
 
   private static final String[] PUBLIC_PAGE_PATHS = {
       "/",
@@ -105,7 +106,7 @@ public class AppSecurityConfig {
    * bean defines CORS policies for the application, allowing or restricting cross-origin requests.
    *
    * @return {@link CorsConfigurationSource} a fully configured CORS configuration source registered
-   * for all application endpoints
+   * for API and documentation endpoints
    */
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
@@ -120,6 +121,7 @@ public class AppSecurityConfig {
     source.registerCorsConfiguration(API_PATTERN, configuration);
     source.registerCorsConfiguration(API_DOCS_PATTERN, configuration);
     source.registerCorsConfiguration(SWAGGER_UI_PATTERN, configuration);
+    source.registerCorsConfiguration(TRACKER_PATTERN, configuration);
 
     return source;
   }
@@ -171,11 +173,9 @@ public class AppSecurityConfig {
   @Order(1)
   public SecurityFilterChain securityFilterChainAPI(HttpSecurity http) {
 
-    http.cors(Customizer.withDefaults())
-        .securityMatcher(API_PATTERN)
-        // CSRF disabled: the API uses header-based auth (Bearer + ET-Owner) with
-        // stateless sessions. No cookies or HTTP sessions are used, so there is no
-        // session for a CSRF attack to hijack.
+    http.cors(Customizer.withDefaults()).securityMatcher(API_PATTERN, TRACKER_PATTERN)
+        // CSRF disabled: header-based auth (Bearer + ET-Owner) with stateless sessions. No cookies
+        // or HTTP sessions are used, so there is no session for a CSRF attack to hijack.
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -193,7 +193,8 @@ public class AppSecurityConfig {
   }
 
   /**
-   * Security filter chain for UI (Thymeleaf) pages.
+   * Security filter chain for non-API resources: API docs, Swagger UI and error dispatch. Actuator
+   * endpoints are intentionally denied.
    *
    * @param http the HttpSecurity to configure
    * @return the configured SecurityFilterChain
@@ -203,10 +204,7 @@ public class AppSecurityConfig {
   @Order(2)
   public SecurityFilterChain securityFilterChainWeb(HttpSecurity http) {
     http.authorizeHttpRequests(
-            authorization -> authorization.requestMatchers(HttpMethod.OPTIONS,
-                    API_DOCS_PATTERN,
-                    SWAGGER_UI_PATTERN
-                )
+    authorization -> authorization.requestMatchers(HttpMethod.OPTIONS, API_DOCS_PATTERN, SWAGGER_UI_PATTERN)
                 .permitAll()
                 .requestMatchers(HttpMethod.GET, PUBLIC_PAGE_PATHS)
                 .permitAll()
@@ -223,7 +221,9 @@ public class AppSecurityConfig {
         // CSRF disabled: the web chain has no authenticated sessions to protect.
         // All GET endpoints are public content pages and the only POST endpoints
         // (newsletter subscription) are already permitted to all without authentication.
-        .csrf(AbstractHttpConfigurer::disable);
+        .csrf(AbstractHttpConfigurer::disable)
+        .formLogin(AbstractHttpConfigurer::disable)
+        .httpBasic(AbstractHttpConfigurer::disable);
 
     return http.build();
   }

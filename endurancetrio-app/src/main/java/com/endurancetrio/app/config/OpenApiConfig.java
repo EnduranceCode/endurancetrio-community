@@ -65,12 +65,12 @@ public class OpenApiConfig {
     return new OpenAPI().info(new Info().title("EnduranceTrio REST API").description("""
             **EnduranceTrio** is the definitive central hub for endurance sports data and resources,
             focusing on triathlon and its core disciplines as well as all related multisports.
-            
+
             This REST API serves as the programmatic gateway to the **EnduranceTrio** platform,
             providing a secure and scalable interface for multisport event archives, results,
             and IoT telemetry integration. It is a specialized subset of the resources available
             on the main web platform.
-            
+
             *Application Version: %s*""".formatted(appVersion)).version("v1.0.0"))
         .addSecurityItem(new SecurityRequirement().addList("Account Name").addList("API Key"));
   }

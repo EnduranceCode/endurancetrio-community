@@ -60,9 +60,14 @@ def git_ok(repo: str, *args: str) -> bool:
 
 def read_index(repo: str, path: str) -> str | None:
     result = subprocess.run(
-        ["git", "-C", repo, "show", f":{path}"], capture_output=True, text=True
+        ["git", "-C", repo, "show", f":{path}"], capture_output=True
     )
-    return result.stdout if result.returncode == 0 else None
+    if result.returncode != 0:
+        return None
+    try:
+        return result.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
 
 
 def read_worktree(repo: str, path: str) -> str | None:

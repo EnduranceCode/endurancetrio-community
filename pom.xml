@@ -89,6 +89,15 @@
     <node.version>v26.13.1</node.version>
     <npm.version>11.20.0</npm.version>
     <springdoc.version>3.2.1</springdoc.version>
+    <!-- Mockito 5.24.0 (Boot-managed) pulls objenesis 3.3, which is affected by
+         CVE-2026-116486 (fixed in 3.6). Test scope only. Remove this property
+         once a Boot 4.2.x release manages Mockito 5.25.0+, which no longer
+         depends on objenesis, or manages objenesis 3.6 itself. -->
+    <objenesis.version>3.6</objenesis.version>
+    <!-- Override Boot's managed pgjdbc 42.7.14, which is affected by CVE-2026-134841
+         through CVE-2026-134848 (fixed in 42.7.15). Remove this property once a
+         Boot 4.2.x release manages 42.7.15 or newer. -->
+    <postgresql.version>42.7.15</postgresql.version>
     <!-- Override Boot's managed Tomcat 11.0.27 (CVEs affect through 11.0.27;
          11.0.28 was never released, fix is in 11.0.29). Remove this property
          once a Boot 4.2.x release manages 11.0.29 or newer. -->
@@ -102,6 +111,13 @@
         <artifactId>expressly</artifactId>
         <version>${expressly.version}</version>
       </dependency>
+
+      <dependency>
+        <groupId>org.objenesis</groupId>
+        <artifactId>objenesis</artifactId>
+        <version>${objenesis.version}</version>
+      </dependency>
+
       <dependency>
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>

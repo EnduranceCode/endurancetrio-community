@@ -541,6 +541,11 @@ the following redirects:
 | `openapi.{SECOND_LEVEL_DOMAIN_SLD}.{TOP_LEVEL_DOMAIN_TLD}` | `localhost:<PRD_ENDURANCETRIO_EXT_PORT>/swagger-ui/index.html` | Swagger UI                 |
 | `stg.{SECOND_LEVEL_DOMAIN_SLD}.{TOP_LEVEL_DOMAIN_TLD}`     | `localhost:<STG_ENDURANCETRIO_EXT_PORT>/`                      | Staging environment        |
 
+The template also applies security response headers on every virtual host
+(`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`) and sets the `X-Robots-Tag`
+header (`index, follow` for the main domain and `noindex, nofollow` for the `api` and `openapi`
+subdomains).
+
 ### Configure Apache virtual hosts
 
 To use the [provided template](../apache/vhost-template.conf), execute the following command:

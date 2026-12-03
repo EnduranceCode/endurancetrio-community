@@ -50,6 +50,7 @@ class BaseEntityTest {
     assertEquals(ID, underTest.getId());
   }
 
+  /** Concrete subclass of {@link BaseEntity} used to exercise its base behaviour. */
   private static class UnderTest extends BaseEntity<Long> {
   }
 }
