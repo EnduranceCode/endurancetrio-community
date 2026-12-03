@@ -35,16 +35,21 @@ repository. The label and target line state where the work lands.
   drafted until both checks pass.
 - **Settle the target repository before the interview.** Exactly one of the four `repo:*` labels
   applies. If the capture does not make it obvious, ask before asking anything else. Cross-repo work
-  is never squeezed into one issue: split it into one issue per repository and record the ordering in
+  is never squeezed into one issue: split it into one issue per repository, make the community issue
+  depend on the tracker issue and its `tracker-vX.Y.Z` release, and record that ordering in
   `### Dependencies`.
 - **Plan tracker work from here when it is tracker work.** It is legitimate for this skill, running in
   the community repository, to draft a `repo:tracker` or `repo:workbench` item. The draft still lives
-  in this repository's `tasks/`; only the label and target line point elsewhere.
-- **Upgrade shared dependencies in the tracker first.** Java, Spring Boot, Maven plugins and any
-  dependency that also exists in the tracker `pom.xml` are upgraded and released in the tracker, then
-  integrated here. Plan that as two linked issues: a `repo:tracker` upgrade/release issue and a
-  `repo:community` integration issue whose `### Dependencies` names the `tracker-vX.Y.Z` tag.
-  Community-only dependencies may be upgraded directly in a community issue.
+  in this repository's `tasks/`; only the label and target line point elsewhere. Both sides of a
+  split live on the private planning repository, `endurancetrio/endurancetrio-planning`.
+- **Tracker-first applies to shared work, not only shared dependencies.** Java, Spring Boot, Maven
+  plugins and any dependency that also exists in the tracker `pom.xml` are upgraded in the tracker
+  first. The same applies to shared build and deployment work that affects both projects: the
+  `common` and `config` Java packages and their tests, `apache/`, and `docker/`. Implement the change
+  in the tracker, release it as `tracker-vX.Y.Z`, and plan the community side as a second issue whose
+  `### Dependencies` names the tracker issue and tag. The community issue is blocked until that
+  release is merged. Community-only work, including a community-only change inside a shared file,
+  stays a single community issue.
 - **Tracker-domain code is tracker work.** Packages under
   `endurancetrio-*/src/{main,test}/java/com/endurancetrio/{app,business,data}/tracker/**`, and
   Flyway scripts that target tracker-owned tables, are changed only in `endurancetrio-tracker` and
@@ -152,12 +157,14 @@ Interview checklist (ask only what the issue and the codebase do not already ans
 
 - **Target repository**: which of the four labels applies. Confirm the target even when the capture
   suggests it; a wrong target invalidates every later answer. For cross-repo work, settle the split
-  and the order of the linked issues.
+  and the blocking order of the linked issues.
 - **Release or integration step**: whether the item ends with a tracker release (`tracker-vX.Y.Z`), a
-  merge into the community repository, or neither.
+  merge into the community repository, or neither. If it touches shared build, deployment or Java
+  baseline files, the tracker release comes first and the community issue depends on it.
 - **Tracker-first applicability**: whether the item upgrades Java, Spring Boot, a Maven plugin or any
-  dependency that also exists in the tracker `pom.xml`. If it does, the draft is the tracker issue
-  and a second community integration issue is planned.
+  dependency that also exists in the tracker `pom.xml`, or changes shared `common`/`config` code,
+  `apache/` or `docker/`. If it does, the draft is the tracker issue and a second community
+  integration issue is planned, blocked by the tracker release.
 - **Problem and goal**: what must be built or fixed, why, and what outcome defines success.
 - **Users and impact**: who is affected and which pages, endpoints or flows change.
 - **Scope**: exactly what is in, and which files, classes, endpoints or tables may change.
@@ -217,7 +224,8 @@ Rules while writing:
 - `### Context` lists verified paths in backticks, one per bullet, with what each one does today.
   Only paths that exist in the target repository belong here.
 - `### Dependencies` names the prerequisite issue numbers and any `tracker-vX.Y.Z` tag, in the order
-  the work must happen. When the item is split across repositories, say which issue must land first.
+  the work must happen. When the item is split across repositories, state that the community issue is
+  blocked by the tracker issue and its tag, and which issue must land first.
 - `### Approach` states the chosen design and names the rejected alternatives with the reason.
 - `### Implementation notes` records conventions, constraints and the files to create or modify.
 - `### Testing` names the tests and their level (unit, Mockito, Spring slice).
@@ -268,6 +276,7 @@ If the refinement is blocked, do not write the draft. Report the open questions 
   `.github/ISSUE_TEMPLATE/backlog-item.md`, with exactly one `repo:*` label and a matching target
   line as the first line of `## Description`.
 - A refinement that left no open question, with each decision recorded in the draft.
-- Cross-repository work split into linked issues with the ordering in `### Dependencies`.
+- Cross-repository work split into linked issues, with the community issue blocked by the tracker
+  issue and `tracker-vX.Y.Z` tag in `### Dependencies`.
 - A clean checker run, or a clear list of remaining warnings with reasons.
 - No changes to the planning repository, no issue edits, no status changes, no commits.

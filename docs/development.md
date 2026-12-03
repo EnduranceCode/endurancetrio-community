@@ -442,17 +442,23 @@ merged back into this repository. The Tracker API surface is fully integrated an
 
 Shared dependencies — Java, Spring Boot, Maven plugins and any dependency that also exists in the
 tracker `pom.xml` — are upgraded in the tracker first, released as a `tracker-vX.Y.Z` tag, and then
-merged here. Community-only dependencies may be upgraded in this repository. The complete
-integration workflow, merge steps, and conflict resolution are documented in
+merged here. Shared changes to the `common` and `config` packages, and to the deployment assets under
+`apache/` and `docker/`, follow the same tracker-first rule. Community-only work may be done in this
+repository. The complete integration workflow, merge steps, and conflict resolution are documented in
 [`docs/tracker-integration.md`](./tracker-integration.md).
 
 ### Issue Tracking
 
 Tracker-domain code is planned and implemented in the
 [`endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker) repository;
-community-owned code is planned and implemented here. A fix found during an integration follows the
-same split: tracker-domain code goes to the tracker repository, and community-owned code is fixed in
-this repository.
+community-owned code is planned and implemented here. Both repositories are planned through the
+EnduranceTrio organisation's internal process, which is not public.
+
+A fix found during an integration follows the same split. Tracker-domain code, and shared build,
+deployment or Java baseline work that also exists in the tracker repository, goes to the tracker
+first and reaches this repository through a `tracker-vX.Y.Z` merge; community-only code is fixed
+here. Plan shared work as two linked issues, the tracker one first and the community one depending on
+the tracker release.
 
 ## Installation
 
