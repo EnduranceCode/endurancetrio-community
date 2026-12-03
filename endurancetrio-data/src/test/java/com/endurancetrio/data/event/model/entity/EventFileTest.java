@@ -23,8 +23,6 @@ package com.endurancetrio.data.event.model.entity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.endurancetrio.data.event.model.entity.Event;
-import com.endurancetrio.data.event.model.entity.EventFile;
 import com.endurancetrio.data.event.model.enumerator.FileType;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;

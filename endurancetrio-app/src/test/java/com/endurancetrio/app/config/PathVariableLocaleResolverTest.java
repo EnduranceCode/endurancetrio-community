@@ -20,6 +20,7 @@
 
 package com.endurancetrio.app.config;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -152,7 +153,9 @@ class PathVariableLocaleResolverTest {
 
   @Test
   void setLocaleShouldNotThrow() {
-    underTest.setLocale(mock(HttpServletRequest.class), null, Locale.ENGLISH);
+    HttpServletRequest request = mock(HttpServletRequest.class);
+
+    assertDoesNotThrow(() -> underTest.setLocale(request, null, Locale.ENGLISH));
   }
 
   private static HttpServletRequest createRequest(
