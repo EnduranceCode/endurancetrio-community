@@ -20,11 +20,10 @@
 
 package com.endurancetrio.app.newsletter.client;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -36,6 +35,7 @@ import com.endurancetrio.business.newsletter.dto.NewsletterSubscriptionDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -104,7 +104,7 @@ class KitClientMainTest {
       doReturn(requestBodySpec).when(requestBodySpec).body(any(Object.class));
       when(requestBodySpec.retrieve()).thenReturn(responseSpec);
       when(responseSpec.onStatus(any(), any())).thenReturn(responseSpec);
-      when(responseSpec.body((Class) any())).thenReturn(createMockResponse(SUBSCRIBER_ID));
+      when(responseSpec.body(ArgumentMatchers.<Class<Object>>any())).thenReturn(createMockResponse());
 
       Long result = underTest.createOrUpdateSubscriber(
           new NewsletterSubscriptionDTO(FIRST_NAME, EMAIL));
@@ -131,11 +131,11 @@ class KitClientMainTest {
       doReturn(requestBodySpec).when(requestBodySpec).body(any(Object.class));
       when(requestBodySpec.retrieve()).thenReturn(responseSpec);
       when(responseSpec.onStatus(any(), any())).thenReturn(responseSpec);
-      when(responseSpec.body((Class) any())).thenReturn(null);
+      when(responseSpec.body(ArgumentMatchers.<Class<Object>>any())).thenReturn(null);
 
-      assertThrows(EnduranceTrioException.class,
-          () -> underTest.createOrUpdateSubscriber(
-              new NewsletterSubscriptionDTO(FIRST_NAME, EMAIL))
+      NewsletterSubscriptionDTO subscription = new NewsletterSubscriptionDTO(FIRST_NAME, EMAIL);
+
+      assertThrows(EnduranceTrioException.class, () -> underTest.createOrUpdateSubscriber(subscription)
       );
     }
   }
@@ -159,10 +159,9 @@ class KitClientMainTest {
       when(requestBodySpec.retrieve()).thenThrow(
           new org.springframework.web.client.RestClientException("timeout"));
 
-      assertThrows(EnduranceTrioException.class,
-          () -> underTest.createOrUpdateSubscriber(
-              new NewsletterSubscriptionDTO(FIRST_NAME, EMAIL))
-      );
+      NewsletterSubscriptionDTO subscription = new NewsletterSubscriptionDTO(FIRST_NAME, EMAIL);
+
+      assertThrows(EnduranceTrioException.class, () -> underTest.createOrUpdateSubscriber(subscription));
     }
   }
 
@@ -191,9 +190,9 @@ class KitClientMainTest {
         return responseSpec;
       });
 
-      assertThrows(EnduranceTrioException.class,
-          () -> underTest.createOrUpdateSubscriber(
-              new NewsletterSubscriptionDTO(FIRST_NAME, EMAIL))
+      NewsletterSubscriptionDTO subscription = new NewsletterSubscriptionDTO(FIRST_NAME, EMAIL);
+
+      assertThrows(EnduranceTrioException.class, () -> underTest.createOrUpdateSubscriber(subscription)
       );
     }
   }
@@ -210,16 +209,15 @@ class KitClientMainTest {
       underTest = new KitClientMain(kitProperties);
 
       when(restClient.post()).thenReturn(requestBodyUriSpec);
-      when(requestBodyUriSpec.uri(eq("/" + API_VERSION + PATH_FORM_SUBSCRIBERS), eq(FORM_ID),
-          eq(SUBSCRIBER_ID)
-      )).thenReturn(requestBodySpec);
+      when(requestBodyUriSpec.uri("/" + API_VERSION + PATH_FORM_SUBSCRIBERS, FORM_ID, SUBSCRIBER_ID)).thenReturn(
+          requestBodySpec);
       when(requestBodySpec.header(API_KEY_HEADER, API_KEY)).thenReturn(requestBodySpec);
       when(requestBodySpec.contentType(MediaType.APPLICATION_JSON)).thenReturn(requestBodySpec);
       when(requestBodySpec.retrieve()).thenReturn(responseSpec);
       when(responseSpec.onStatus(any(), any())).thenReturn(responseSpec);
       when(responseSpec.toBodilessEntity()).thenReturn(null);
 
-      underTest.addSubscriberToForm(SUBSCRIBER_ID, FORM_ID);
+      assertDoesNotThrow(() -> underTest.addSubscriberToForm(SUBSCRIBER_ID, FORM_ID));
     }
   }
 
@@ -235,9 +233,8 @@ class KitClientMainTest {
       underTest = new KitClientMain(kitProperties);
 
       when(restClient.post()).thenReturn(requestBodyUriSpec);
-      when(requestBodyUriSpec.uri(eq("/" + API_VERSION + PATH_FORM_SUBSCRIBERS), eq(FORM_ID),
-          eq(SUBSCRIBER_ID)
-      )).thenReturn(requestBodySpec);
+      when(requestBodyUriSpec.uri("/" + API_VERSION + PATH_FORM_SUBSCRIBERS, FORM_ID, SUBSCRIBER_ID)).thenReturn(
+          requestBodySpec);
       when(requestBodySpec.header(API_KEY_HEADER, API_KEY)).thenReturn(requestBodySpec);
       when(requestBodySpec.contentType(MediaType.APPLICATION_JSON)).thenReturn(requestBodySpec);
       when(requestBodySpec.retrieve()).thenReturn(responseSpec);
@@ -267,9 +264,8 @@ class KitClientMainTest {
       underTest = new KitClientMain(kitProperties);
 
       when(restClient.post()).thenReturn(requestBodyUriSpec);
-      when(requestBodyUriSpec.uri(eq("/" + API_VERSION + PATH_FORM_SUBSCRIBERS), eq(FORM_ID),
-          eq(SUBSCRIBER_ID)
-      )).thenReturn(requestBodySpec);
+      when(requestBodyUriSpec.uri("/" + API_VERSION + PATH_FORM_SUBSCRIBERS, FORM_ID, SUBSCRIBER_ID)).thenReturn(
+          requestBodySpec);
       when(requestBodySpec.header(API_KEY_HEADER, API_KEY)).thenReturn(requestBodySpec);
       when(requestBodySpec.contentType(MediaType.APPLICATION_JSON)).thenReturn(requestBodySpec);
       when(requestBodySpec.retrieve()).thenThrow(
@@ -281,7 +277,7 @@ class KitClientMainTest {
     }
   }
 
-  private Object createMockResponse(Long subscriberId) {
+  private Object createMockResponse() {
     try {
       var subscriberClass = Class.forName(
           "com.endurancetrio.app.newsletter.client.KitClientMain$KitSubscriber");
@@ -290,7 +286,7 @@ class KitClientMainTest {
 
       var subscriberCon = subscriberClass.getDeclaredConstructor(Long.class);
       subscriberCon.setAccessible(true);
-      Object subscriber = subscriberCon.newInstance(subscriberId);
+      Object subscriber = subscriberCon.newInstance(SUBSCRIBER_ID);
 
       var responseCon = responseClass.getDeclaredConstructor(subscriberClass);
       responseCon.setAccessible(true);

@@ -25,11 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.endurancetrio.data.event.model.entity.Course;
-import com.endurancetrio.data.event.model.entity.DuathlonDistance;
-import com.endurancetrio.data.event.model.entity.Event;
-import com.endurancetrio.data.event.model.entity.EventFile;
-import com.endurancetrio.data.event.model.entity.Organizer;
 import com.endurancetrio.data.event.model.enumerator.DistanceType;
 import com.endurancetrio.data.event.model.enumerator.FileType;
 import com.endurancetrio.data.event.model.enumerator.OrganizerType;

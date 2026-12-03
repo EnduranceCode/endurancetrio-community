@@ -56,27 +56,12 @@ class SitemapServiceMainTest {
   SitemapServiceMain underTest;
 
   @Test
-  void getSitemapEntriesShouldReturnStaticAndDynamicEntries() {
-    Article article = new Article();
-    article.setId(1L);
-    article.setSlug("how-to-train");
-    article.setPublishedDate(LocalDateTime.of(2026, Month.MAY, 1, 10, 0));
-    ReflectionTestUtils.setField(article, "createdAt", Instant.parse("2026-04-20T10:00:00Z"));
-    ReflectionTestUtils.setField(article, "updatedAt", Instant.parse("2026-05-01T12:00:00Z"));
-    when(articleRepository.findByPublishedDateIsNotNullOrderByPublishedDateDesc()).thenReturn(
-        List.of(article));
-
-    Event event = new Event();
-    event.setId(10L);
-    event.setStartDate(LocalDate.of(2026, Month.AUGUST, 15));
-    ReflectionTestUtils.setField(event, "createdAt", Instant.parse("2026-07-10T10:00:00Z"));
-    when(eventRepository.findAllByOrderByStartDateDesc()).thenReturn(List.of(event));
-
-    List<SitemapEntry> entries = underTest.getSitemapEntries(BASE_URL);
+  void getSitemapEntriesShouldReturnStaticEntries() {
+    List<SitemapEntry> entries = getSitemapEntriesWithContent();
 
     assertEquals(9, entries.size());
 
-    SitemapEntry home = entries.get(0);
+    SitemapEntry home = entries.getFirst();
     assertEquals("https://endurancetrio.com/en/", home.urlEn());
     assertEquals("https://endurancetrio.com/pt/", home.urlPt());
     assertEquals(LocalDate.now(ZoneOffset.UTC).toString(), home.lastModified());
@@ -111,12 +96,22 @@ class SitemapServiceMainTest {
     assertEquals("https://endurancetrio.com/en/privacy-policy", privacyPolicy.urlEn());
     assertEquals("https://endurancetrio.com/pt/privacy-policy", privacyPolicy.urlPt());
     assertEquals(0.3, privacyPolicy.priority());
+  }
+
+  @Test
+  void getSitemapEntriesShouldReturnEventEntry() {
+    List<SitemapEntry> entries = getSitemapEntriesWithContent();
 
     SitemapEntry eventEntry = entries.get(7);
     assertEquals("https://endurancetrio.com/en/events/2026/10/overview", eventEntry.urlEn());
     assertEquals("https://endurancetrio.com/pt/events/2026/10/overview", eventEntry.urlPt());
     assertEquals("2026-07-10", eventEntry.lastModified());
     assertEquals(0.8, eventEntry.priority());
+  }
+
+  @Test
+  void getSitemapEntriesShouldReturnArticleEntry() {
+    List<SitemapEntry> entries = getSitemapEntriesWithContent();
 
     SitemapEntry articleEntry = entries.get(8);
     assertEquals("https://endurancetrio.com/en/insights/how-to-train", articleEntry.urlEn());
@@ -158,5 +153,23 @@ class SitemapServiceMainTest {
     assertEquals(7, entries.size());
     assertEquals("https://endurancetrio.com/en/", entries.getFirst().urlEn());
     assertEquals("https://endurancetrio.com/en/privacy-policy", entries.getLast().urlEn());
+  }
+
+  private List<SitemapEntry> getSitemapEntriesWithContent() {
+    Article article = new Article();
+    article.setId(1L);
+    article.setSlug("how-to-train");
+    article.setPublishedDate(LocalDateTime.of(2026, Month.MAY, 1, 10, 0));
+    ReflectionTestUtils.setField(article, "createdAt", Instant.parse("2026-04-20T10:00:00Z"));
+    ReflectionTestUtils.setField(article, "updatedAt", Instant.parse("2026-05-01T12:00:00Z"));
+    when(articleRepository.findByPublishedDateIsNotNullOrderByPublishedDateDesc()).thenReturn(List.of(article));
+
+    Event event = new Event();
+    event.setId(10L);
+    event.setStartDate(LocalDate.of(2026, Month.AUGUST, 15));
+    ReflectionTestUtils.setField(event, "createdAt", Instant.parse("2026-07-10T10:00:00Z"));
+    when(eventRepository.findAllByOrderByStartDateDesc()).thenReturn(List.of(event));
+
+    return underTest.getSitemapEntries(BASE_URL);
   }
 }
