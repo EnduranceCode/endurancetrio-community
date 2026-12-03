@@ -11,9 +11,12 @@ verbatim, into the GitHub release body on
 [`endurancetrio/endurancetrio-community`](https://github.com/endurancetrio/endurancetrio-community).
 The file is committed, so `docs/release-notes/` is the public archive of every published release.
 
-The release itself is created manually. **Do not** create the GitHub release, create or push
-a tag, or bump the version. Those actions are out of scope. Commits follow the repository rule
-in `AGENTS.md`: only create one when explicitly instructed.
+The organization repository is the source of truth for published releases and their bodies;
+`docs/release-notes/` is the committed archive of those bodies.
+
+The release itself is created manually on the organization repository. **Do not** create the
+GitHub release, create or push a tag, or bump the version. Those actions are out of scope.
+Commits follow the repository rule in `AGENTS.md`: only create one when explicitly instructed.
 
 `.github/RELEASE_NOTES_TEMPLATE.md` is the single source of truth for the section structure.
 Read it every time; never draft from memory. The bundled checker reads the same file, so a
@@ -22,8 +25,12 @@ future template edit is picked up automatically.
 ## Hard rules
 
 - Write the file at `docs/release-notes/vX.Y.Z.md`. The folder is committed, so the file must be
-  publishable as-is. A file for an already published release is never edited: replace it with the
-  published body if the two diverge.
+  publishable as-is. A file for an already published release is never edited: the published body
+  on the organization repository is the source of truth, so replace the local file with that
+  body if the two diverge.
+- Release notes cover the changes from the **last published release** on the organization
+  repository to the version being released, not merely from the latest tag. A tag can be cut
+  without a published release; its changes belong in the next published notes.
 - The file is the exact release body: no YAML frontmatter, no wrapping code fence, no
   instructions, no local paths and no HTML comments. Delete every template comment.
 - The first line is exactly `# EnduranceTrio Community - Release vX.Y.Z` (space, hyphen,

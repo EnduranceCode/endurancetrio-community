@@ -46,14 +46,18 @@ domain that created them:
 This isolation prevents migration interference between the two domains and is enforced
 at integration time.
 
-### Dependency Ownership
+### Dependency and Shared Work Ownership
 
 The tracker is the upstream for the shared build baseline. Java, Spring Boot, Maven plugins and any
 dependency that also exists in the tracker `pom.xml` are upgraded in the tracker first and released
 as a `tracker-vX.Y.Z` tag; this repository then integrates that release through the merge workflow
 below. This keeps the two repositories compatible and avoids divergent dependency versions.
 
-Dependencies that exist only in this repository may be upgraded here.
+The same tracker-first rule applies to shared work that affects both projects: changes to the shared
+`common` and `config` Java packages, and changes to the deployment assets under `apache/` and
+`docker/`, are made in the tracker first and released as a `tracker-vX.Y.Z` tag.
+
+Work that exists only in this repository may be changed here.
 
 ## Integration Workflow
 
@@ -97,15 +101,20 @@ git merge tracker-vX.Y.Z --no-commit --no-ff
 When conflicts arise during a Tracker merge, the Community infrastructure takes precedence.
 Follow these rules case-by-case:
 
-| File / Directory                                              | Rule                                                                                                                                                                                                                                                                |
-|---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `pom.xml`                                                     | Dependency additions from Tracker must be reconciled with the multi-module structure                                                                                                                                                                                |
-| `endurancetrio-app/src/main/resources/application*.yaml`      | Tracker may add entries; host app's config structure takes precedence                                                                                                                                                                                               |
-| `endurancetrio-app/.../config/AppSecurityConfig.java`         | Security filter chains, CORS, and permit rules are owned by the Community app                                                                                                                                                                                       |
-| `endurancetrio-data/src/main/resources/db/migration/**/*.sql` | Tracker migrations only touch Tracker-domain tables; Community migrations never touch them. The application is already configured with `out-of-order: true`, so timestamp-based (`VYYYYMMDDHHMM`) migrations from Tracker are applied safely regardless of ordering |
-| `.github/workflows/`                                          | CI/CD pipeline definition is owned by the Community project                                                                                                                                                                                                         |
-| `.gitignore`                                                  | Community `.gitignore` covers frontend, IDE, and OS artifacts; use the Community version                                                                                                                                                                            |
-| `Dockerfile`, `docker/`, `launch-app.sh`, `docs/`             | Tracker had its own versions; use Community versions                                                                                                                                                                                                                |
+| File / Directory                                                                         | Rule                                                                                                                                                                                                                                                                |
+|------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `pom.xml`, `endurancetrio-*/pom.xml`                                                     | Shared dependency baseline. Keep the Tracker versions for dependencies present in both POMs and the Community multi-module structure; Community-only dependencies stay here                                                                                         |
+| `endurancetrio-app/src/main/resources/application*.yaml`                                 | Tracker may add entries; the Community configuration structure takes precedence                                                                                                                                                                                     |
+| `endurancetrio-*/src/main/java/com/endurancetrio/{app,business,data}/{common,config}/**` | Shared infrastructure: annotations, constants, exception handlers, response wrappers, security primitives, filters and app/JPA configuration. Keep the Community structure and Community-only classes; port the Tracker change into the shared classes              |
+| `endurancetrio-*/src/test/java/com/endurancetrio/{app,business,data}/common/**`          | Tests follow the code they cover: keep Community-only tests and adapt Tracker changes to the Community structure                                                                                                                                                    |
+| `endurancetrio-app/src/test/java/com/endurancetrio/app/config/**`                        | Community tests for the app configuration follow the same rule: keep the Community test and adapt Tracker changes to the Community structure                                                                                                                        |
+| `endurancetrio-data/src/main/resources/db/migration/**/*.sql`                            | Tracker migrations only touch Tracker-domain tables; Community migrations never touch them. The application is already configured with `out-of-order: true`, so timestamp-based (`VYYYYMMDDHHMM`) migrations from Tracker are applied safely regardless of ordering |
+| `apache/`                                                                                | Shared Apache template. Accept Tracker fixes to headers, proxying and TLS; Community hostnames, domains and paths take precedence                                                                                                                                   |
+| `Dockerfile`, `docker/`, `launch-app.sh`                                                 | Shared deployment assets. Keep the Community layout; integrate Tracker runtime/JVM fixes such as `docker/build-assets/entrypoint.sh`                                                                                                                                |
+| `.github/workflows/`, `endurancetrio-app/src/test/resources/application-test.yaml`       | Community-owned; use the Community versions                                                                                                                                                                                                                         |
+| `.agents/`, `AGENTS.md`, `docs/`, `README.md`                                            | Community-owned shared documentation and agent files. Keep the Community version and re-apply Tracker improvements deliberately, preserving Community planning references                                                                                           |
+| `sonar-project.properties`, `set-version.sh`, `mvnw`, `mvnw.cmd`, `.mvn/`                | Shared tooling. Keep the Community versions; integrate Tracker fixes deliberately                                                                                                                                                                                   |
+| `.gitignore`                                                                             | Community `.gitignore` covers frontend, IDE, and OS artifacts; use the Community version                                                                                                                                                                            |
 
 Allowed adaptations:
 
@@ -173,8 +182,17 @@ Tracker-domain code is planned and implemented in the
 [`endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker) repository;
 community-owned code is planned and implemented in this repository.
 
+Both repositories are planned through the EnduranceTrio organisation's internal process. That
+process is not public, so this document does not link to it.
+
 The tracker domain is the Java packages under
-`endurancetrio-*/src/{main,test}/java/com/endurancetrio/{app,business,data}/tracker/**` in ANY module
-(app, business, data), plus any Flyway scripts targeting tracker-domain tables/entities (e.g. route,
-telemetry-management). A fix in that code goes to the tracker repository; a fix in community-owned
-code, migrations, or staging data is made here.
+`endurancetrio-*/src/{main,test}/java/com/endurancetrio/{app,business,data}/tracker/**` in ANY
+module (app, business, data), plus any Flyway scripts targeting tracker-domain tables/entities (e.g.
+route, telemetry-management). A fix in that code goes to the tracker repository; a fix in
+community-owned code, migrations, or staging data is made here.
+
+Work that touches tracker-domain code, or shared build, deployment or Java baseline work that also
+exists in the tracker repository, is implemented in the tracker first and then reaches this
+repository through a `tracker-vX.Y.Z` merge. This includes shared `common`/`config` code, Java,
+Spring Boot and Maven dependency upgrades, and changes under `apache/` and `docker/`. Plan it as two
+linked issues: the tracker issue first, and a community issue that depends on the tracker release.

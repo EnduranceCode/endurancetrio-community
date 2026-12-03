@@ -442,17 +442,23 @@ merged back into this repository. The Tracker API surface is fully integrated an
 
 Shared dependencies — Java, Spring Boot, Maven plugins and any dependency that also exists in the
 tracker `pom.xml` — are upgraded in the tracker first, released as a `tracker-vX.Y.Z` tag, and then
-merged here. Community-only dependencies may be upgraded in this repository. The complete
-integration workflow, merge steps, and conflict resolution are documented in
+merged here. Shared changes to the `common` and `config` packages, and to the deployment assets under
+`apache/` and `docker/`, follow the same tracker-first rule. Community-only work may be done in this
+repository. The complete integration workflow, merge steps, and conflict resolution are documented in
 [`docs/tracker-integration.md`](./tracker-integration.md).
 
 ### Issue Tracking
 
 Tracker-domain code is planned and implemented in the
 [`endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker) repository;
-community-owned code is planned and implemented here. A fix found during an integration follows the
-same split: tracker-domain code goes to the tracker repository, and community-owned code is fixed in
-this repository.
+community-owned code is planned and implemented here. Both repositories are planned through the
+EnduranceTrio organisation's internal process, which is not public.
+
+A fix found during an integration follows the same split. Tracker-domain code, and shared build,
+deployment or Java baseline work that also exists in the tracker repository, goes to the tracker
+first and reaches this repository through a `tracker-vX.Y.Z` merge; community-only code is fixed
+here. Plan shared work as two linked issues, the tracker one first and the community one depending on
+the tracker release.
 
 ## Installation
 
@@ -755,6 +761,9 @@ records, interfaces, enums and sealed-hierarchy variants alike, not just to the 
 - If the natural name is already taken by an outer wrapper, choose a distinct name for the inner type
   rather than dropping the suffix. The sealed interface is `ResultsDTO`, not `RaceResultsDTO`,
   because `RaceResultsDTO` is the wrapper returned by the service.
+- The types in the `dto.geojson` package are the exception: they keep the names of the GeoJSON
+  object model they mirror (`Feature`, `Geometry`, `PointGeometry`, `LineStringGeometry`,
+  `RouteProperty` and `RouteSegmentProperty`).
 
 ### Controllers, Services and Repositories
 
@@ -819,7 +828,8 @@ whether a project renders an OpenAPI page.
   `PATCH`, `DELETE`.
 - **Grouping**: keep related endpoint methods together; do not scatter methods for the same route
   across the class.
-- **Helpers**: place private helper methods after all endpoint methods and order them alphabetically.
+- **Helpers**: place private helper methods after all endpoint methods and order them
+  alphabetically.
 - **Documentation**: keep each mapping annotation and its Javadoc directly attached to the method it
   documents when moving methods.
 
@@ -1662,7 +1672,7 @@ class EnduranceTrioAuthFilterTest {
 
 #### Security Configuration Tests
 
-Configuration tests directly instantiate the config class and use 
+Configuration tests directly instantiate the config class and use
 `mock(HttpSecurity.class, RETURNS_SELF)` for the fluent `HttpSecurity` API. These tests cover
 construction and bean wiring only. Request-matching rules (for example, which paths and HTTP
 methods are public) are covered by `AppSecurityConfigWebMvcTest`, a Spring slice test.
@@ -1725,6 +1735,22 @@ class EnduranceTrioExceptionHandlerAPITest {
 }
 ```
 
+### Config Class Tests
+
+Configuration classes are tested only when they contain **behavioral logic** — branching, parsing,
+or registration — that a unit test can meaningfully verify. Do not add tests that merely assert
+instance creation or the presence of annotations: those are declarative, already verified by the
+framework and by SonarCloud, and are excluded from coverage metrics via `**/config/**`.
+
+| Config class        | Tested?   | Reason                                                                                                                                                                      |
+|---------------------|-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `OpenApiConfig`     | No        | Declarative OpenAPI bean configuration with no branching logic. The security-scheme annotations are verified by OpenAPI generation and SonarCloud, not by a unit test.        |
+| `WebConfig`         | Partially | `addViewControllers` registers two redirect view controllers — behavioral, so keep `addViewControllersShouldRegisterRedirects`. The `shouldCreateInstance` test is removed.  |
+| `AppSecurityConfig` | Yes       | CORS origin parsing and filter-chain construction are behavioral. Keep its test class unchanged.                                                                            |
+
+> **Rule of thumb**: assert behavior, not declaration. If a config class only wires beans or declares
+> annotations, leave it untested. If it computes or registers something, test that logic.
+
 ### Test Configuration
 
 The file `endurancetrio-app/src/test/resources/application-test.yaml` exists and configures H2
@@ -1748,6 +1774,11 @@ spring:
       - classpath:db/migration/dml/h2
     schemas: endurancetrio_tracker
 ```
+
+> The `COLLATION=und` setting mirrors the PostgreSQL database collation (ICU root
+> locale), so H2 orders and compares text the same way as the deployed database.
+> Existing PostgreSQL databases created with a different collation must be recreated
+> to pick it up; see the database setup section above.
 
 ### Flyway in Tests
 
@@ -1896,14 +1927,14 @@ Additional options:
 - `--tag-name <name>` overrides the tag name (default: `community-v<version>`).
 - `--push-only` skips version update, commit, and tag creation and only publishes the branch and
   tag to `<remote>`. This is intended for publishing an already-created tag to a fork (such as
-  the `community` remote) after that fork has been synced with `origin`:
+  the `organization` remote) after that fork has been synced with `origin`:
 
   ```shell
   # 1. Release to origin
   ./set-version.sh {VERSION_NUMBER} --commit --tag --push
 
   # 2. After syncing the fork to origin, publish the tag to the fork
-  ./set-version.sh {VERSION_NUMBER} --push-only --remote community
+  ./set-version.sh {VERSION_NUMBER} --push-only --remote organization
   ```
 
   `--push-only` requires either a version number or `--tag-name`.
@@ -1975,6 +2006,20 @@ git push origin community-vX.Y.Z
 - Tags are the ONLY safe merge anchors for integration merges
 - Namespacing avoids tag collisions between integrated repositories (e.g., `tracker-vX.Y.Z`
   tags in the Tracker repo)
+
+### Release publication
+
+Code and release tags are pushed to `origin` (`EnduranceCode/endurancetrio-community`). GitHub
+releases, their bodies and the published Docker images come from the organization repository
+`endurancetrio/endurancetrio-community` (remote `organization`); see
+[AGENTS.md](../AGENTS.md#tracker-release-topology-dual-repo) for the dual-repo topology.
+
+The `organization` remote is publish-only: code flows from `origin` to `organization`, never
+the other way. Do not pull, fetch or merge from it — plain `git pull` uses `origin/master`.
+
+Release notes are archived in [`docs/release-notes/`](release-notes) as `vX.Y.Z.md`. Each file is
+the verbatim body of the GitHub release published on the organization repository, which is the
+source of truth. See [[Repository and Release Topology](#repository-and-release-topology).
 
 ## Updating Webpack Dependencies
 

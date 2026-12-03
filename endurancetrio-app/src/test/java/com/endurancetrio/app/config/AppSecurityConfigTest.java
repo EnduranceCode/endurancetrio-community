@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.RETURNS_SELF;
@@ -116,6 +117,15 @@ class AppSecurityConfigTest {
     assertNotNull(corsConfig.getAllowedHeaders());
     assertTrue(corsConfig.getAllowedHeaders().contains("*"));
     assertEquals(Boolean.TRUE, corsConfig.getAllowCredentials());
+  }
+
+  @Test
+  void corsConfigurationSourceShouldNotApplyOutsideApiAndDocsPaths() {
+    AppSecurityConfig config = new AppSecurityConfig("*", authProvider, entryPoint);
+    CorsConfigurationSource source = config.corsConfigurationSource();
+
+    assertNull(source.getCorsConfiguration(new MockHttpServletRequest("GET", "/actuator/health")));
+    assertNotNull(source.getCorsConfiguration(new MockHttpServletRequest("GET", "/tracker/v1/routes")));
   }
 
   @Test

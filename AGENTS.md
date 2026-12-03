@@ -79,9 +79,11 @@ per-repository `issues/` staging folder.
 
 Shared dependency upgrades — Java, Spring Boot, Maven plugins and any dependency that also exists in
 the tracker `pom.xml` — are made in the tracker first, released as a `tracker-vX.Y.Z` tag, and then
-merged here (see [`docs/tracker-integration.md`](docs/tracker-integration.md)). Planning one of
-those upgrades takes two linked issues: a `repo:tracker` release issue and a `repo:community`
-integration issue that depends on the tag.
+merged here (see [`docs/tracker-integration.md`](docs/tracker-integration.md)). The same applies to
+shared work that affects both projects: changes to the shared `common` and `config` Java packages
+and their tests, and changes to the deployment assets under `apache/` and `docker/`. Planning any of
+this work takes two linked issues: a `repo:tracker` issue and a `repo:community` integration issue
+that depends on the tag.
 
 ## Community release topology (dual-repo)
 
@@ -159,10 +161,12 @@ repositories is split into linked issues whose `### Dependencies` records the or
 Drafts stay in the running repository's gitignored `tasks/` folder, even when the target is another
 repository. The label and target line, not the checkout, say where the work lands.
 
-**Tracker-first dependencies.** The tracker is the upstream for the Java, Spring Boot and shared
-dependency baseline. Upgrade any dependency that also exists in the tracker `pom.xml` in the tracker
-first and release it as `tracker-vX.Y.Z`; plan the community side as a second issue that depends on
-that tag. Community-only dependencies may be upgraded here.
+**Tracker-first shared work.** The tracker is the upstream for the Java, Spring Boot and shared
+dependency baseline, and for shared build and deployment work. Upgrade any dependency that also
+exists in the tracker `pom.xml`, and make any change to shared `common`/`config` code or to
+`apache/` and `docker/` that affects both projects, in the tracker first. Release it as
+`tracker-vX.Y.Z` and plan the community side as a second issue that depends on that tag.
+Community-only work may be done here directly.
 
 **Tracker domain.** Packages under
 `endurancetrio-*/src/{main,test}/java/com/endurancetrio/{app,business,data}/tracker/**`, and Flyway
