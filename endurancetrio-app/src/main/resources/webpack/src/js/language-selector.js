@@ -34,6 +34,19 @@ function pathAndQueryWithoutPrefix(currentLanguage) {
 }
 
 /**
+ * Gets the current language based on the URL path. Defaults to 'en' if no language is found.
+ *
+ * @returns {string} The current language ('pt' or 'en')
+ */
+function getCurrentLanguage() {
+  const supportedLanguages = new Set(['pt', 'en']);
+
+  const pathSegments = globalThis.location.pathname.split('/');
+
+  return supportedLanguages.has(pathSegments[1]) ? pathSegments[1] : 'en';
+}
+
+/**
  * Object containing language selector functionality.
  *
  * @namespace languageSelector
@@ -57,19 +70,6 @@ const languageSelector = {
 
     const storageKey = 'endurancetrioLanguage';
     let navigating = false;
-
-    /**
-     * Gets the current language based on the URL path. Defaults to 'en' if no language is found.
-     *
-     * @returns {string} The current language ('pt' or 'en')
-     */
-    function getCurrentLanguage() {
-      const supportedLanguages = new Set(['pt', 'en']);
-
-      const pathSegments = globalThis.location.pathname.split('/');
-
-      return supportedLanguages.has(pathSegments[1]) ? pathSegments[1] : 'en';
-    }
 
     /**
      * Reads the preferred language from local storage. Storage can be unavailable in private browsing or when
