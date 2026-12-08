@@ -48,7 +48,7 @@ VALUES
   (60, '19890827FTP001', 'I Triatlo da Carregueira', '1989-08-27', '1989-08-27', 'Carregueira', 'Chamusca', 'Santarém'),
   (61, '19890910FTP001', 'II Triatlo de Óbidos', '1989-09-10', '1989-09-10', 'Óbidos', 'Óbidos', 'Leiria'),
   (62, '19890924FTP001', 'III Triatlo de Lagos', '1989-09-24', '1989-09-24', 'Lagos', 'Lagos', 'Faro'),
-  (63, '19890930FTP001', 'I Triatlo de Ferreira do Alentejo', '1989-07-30', '1989-07-30', 'Ferreira do Alentejo', 'Ferreira do Alentejo', 'Beja'),
+  (63, '19890930FTP001', 'I Triatlo de Ferreira do Alentejo', '1989-09-30', '1989-09-30', 'Ferreira do Alentejo', 'Ferreira do Alentejo', 'Beja'),
   (64, '19891007FTP001', '3º Triatlo de Ponte de Sor', '1989-10-07', '1989-10-07', 'Ponte de Sor', 'Ponte de Sor', 'Portalegre'),
   (65, '19891014FTP001', 'Triatlo da Golegã', '1989-10-14', '1989-10-14', 'Golegã', 'Golegã', 'Santarém'),
   (66, '19891021FTP001', 'Triatlo Cidade de Figueira da Foz', '1989-10-21', '1989-10-21', 'Figueira da Foz', 'Figueira da Foz', 'Coimbra');
@@ -80,6 +80,10 @@ VALUES
 ALTER SEQUENCE endurancetrio_hub.seq_organizer_id RESTART WITH 49;
 
 
+-- Event 53 (Triatlo de Almodôvar) is organized by the Câmara Municipal de Almodôvar (29) and the
+-- Federação de Triatlo de Portugal (34); event 54 (Triatlo de Coimbra) is organized by the Câmara
+-- Municipal de Coimbra (40).
+
 -- endurancetrio_hub.event_organizer table
 --
 INSERT INTO
@@ -106,8 +110,8 @@ VALUES
   (51, 37),
   (52, 39),
   (53, 29),
-  (53, 37),
-  (54, 37),
+  (53, 34),
+  (54, 40),
   (55, 17),
   (55, 23),
   (55, 24),
@@ -243,6 +247,11 @@ VALUES
   (68, 1000, 1, 40000, 1, 10000, 1);
 
 
+-- The events whose titles say "Biatlo" were raced as duathlons (two run legs and one bike leg, see
+-- the duathlon_distance table above), so their courses carry the DUATHLON sport and "Duatlo"
+-- titles. Course 53 is "Duatlo Standard" although its event is titled "I Biatlo do Regimento de
+-- Comandos da Amadora": that is how it was raced. Event titles keep the historical "Biatlo" naming.
+
 -- endurancetrio_hub.course table
 --
 INSERT INTO
@@ -260,7 +269,7 @@ VALUES
   (50, 49, 'Triatlo Standard', 'TRIATHLON', 50),
   (51, 50, 'Triatlo Sprint', 'TRIATHLON', 51),
   (52, 51, 'Triatlo Sprint', 'TRIATHLON', 52),
-  (53, 52, 'Biatlo Standard', 'DUATHLON', 53),
+  (53, 52, 'Duatlo Standard', 'DUATHLON', 53),
   (54, 53, 'Triatlo Sprint', 'TRIATHLON', 54),
   (55, 54, 'Triatlo Standard', 'TRIATHLON', 55),
   (56, 55, 'Triatlo Standard', 'TRIATHLON', null),

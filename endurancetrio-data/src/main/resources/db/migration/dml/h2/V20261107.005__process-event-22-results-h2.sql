@@ -18,12 +18,9 @@
 -- EVEN IF WE HAVE BEEN INFORMED OF THEIR POSSIBILITY IN ADVANCE.
 --
 
--- Description: Processe the event ID 22 race results
+-- Description: Process the event ID 22 race results
 
 SET SCHEMA endurancetrio_hub;
-
--- Update existing race's result_status
-UPDATE race SET race_status = 'COMPLETED', result_status = 'COMPLETE' WHERE id IN (82, 83, 84, 85, 86);
 
 -- Update existing athletes
 UPDATE athlete SET long_name = 'João M. Lopes', known_name = 'João M. Lopes' WHERE id = 681;
@@ -219,3 +216,6 @@ INSERT INTO team_result_individual_result (team_result_id, individual_result_id)
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (72, 3045);
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (72, 3057);
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (72, 3065);
+
+-- Update existing race's result_status
+UPDATE race SET race_status = 'COMPLETED', result_status = 'COMPLETE' WHERE id IN (82, 83, 84, 85, 86);

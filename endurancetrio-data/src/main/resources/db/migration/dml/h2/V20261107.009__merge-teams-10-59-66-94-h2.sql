@@ -22,15 +22,11 @@
 
 SET SCHEMA endurancetrio_hub;
 
-BEGIN;
-
 UPDATE team SET full_name = 'Núcleo Atletismo Cucujães', short_name = 'NAC', city = 'Cucujães', county = 'Oliveira de Azeméis', district = 'Aveiro' WHERE id = 10;
 
 UPDATE individual_result SET team_id = 10 WHERE team_id IN (59, 66, 94);
 UPDATE team_result SET team_id = 10 WHERE team_id IN (59, 66, 94);
 DELETE FROM team WHERE id IN (59, 66, 94);
-
-COMMIT;
 
 UPDATE individual_result SET team_name = 'NAC Martano' WHERE team_name = 'Nac. Martano';
 UPDATE team_result SET team_name = 'NAC Martano' WHERE team_name = 'Nac. Martano';
