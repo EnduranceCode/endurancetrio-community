@@ -44,8 +44,11 @@ import com.endurancetrio.data.event.model.entity.Race;
  *     {@link #COMPLETE} : full result data is available and has been entered.
  *   </li>
  *   <li>
- *     {@link #EMPTY} : the race was held but had no participants, so there are no results
- *     to display. This is a final state — no future results will ever exist for this race.
+ *     {@link #EMPTY} : the result set is empty and final — no result rows exist at all (no
+ *     starters, finishers, DNFs or DNSs) and none will ever be added. This is not the same as a
+ *     race with starters but no finishers (those keep their DNF rows and are {@link #COMPLETE} or
+ *     {@link #INCOMPLETE}), nor a race with no starters but DNS entries. The lifecycle status of
+ *     such a race is tracked independently by {@link RaceStatus}.
  *   </li>
  * </ul>
  */
