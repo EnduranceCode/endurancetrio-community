@@ -23,15 +23,24 @@ package com.endurancetrio.data.event.model.enumerator;
 import com.endurancetrio.data.event.model.entity.Race;
 
 /**
- * The {@link RaceStatus} enum represents the status of a {@link Race}
+ * The {@link RaceStatus} enum represents the lifecycle status of a {@link Race}, i.e. whether the
+ * race itself was completed. It is independent of the availability of its result data, which is
+ * tracked separately by {@link ResultStatus}.
  * <p>
  * It includes the following constants:
  * <ul>
  *   <li>
- *     {@link #PLANNED} : used for the {@link Race races} that are planned but not yet
- *     (or were ever) completed.
+ *     {@link #PLANNED} : used for the {@link Race races} that were planned but never completed
+ *     — i.e. the race did not take place or did not produce a result set. A race may be planned
+ *     and never completed even when the surrounding event did take place (for example, a derived
+ *     women's classification for which not enough women competed).
  *   </li>
- *   <li>{@link #COMPLETED} : used for the {@link Race races} that were completed.</li>
+ *   <li>
+ *     {@link #COMPLETED} : used for the {@link Race races} that took place and were completed.
+ *     A completed race may have a full, partial or empty result set, as described by its
+ *     {@link ResultStatus}; a race with starters but no finishers is still completed (its result
+ *     set carries the DNF rows).
+ *   </li>
  * </ul>
  */
 public enum RaceStatus {
