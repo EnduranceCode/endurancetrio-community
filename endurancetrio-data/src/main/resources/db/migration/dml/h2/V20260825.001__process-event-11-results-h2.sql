@@ -18,7 +18,7 @@
 -- EVEN IF WE HAVE BEEN INFORMED OF THEIR POSSIBILITY IN ADVANCE.
 --
 
--- Description: Processe the event ID 11 race results
+-- Description: Process the event ID 11 race results
 
 SET SCHEMA endurancetrio_hub;
 
@@ -57,10 +57,6 @@ INSERT INTO team (id, full_name, short_name, city, county, district, version, cr
 INSERT INTO team (id, full_name, short_name, city, county, district, version, created_at, updated_at) VALUES (40, 'Clube Ferroviário de Portugal', 'Clube Ferroviário de Portugal', NULL, NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_team_id RESTART WITH 41;
-
--- Update existing race's result_status
-UPDATE race SET result_status = 'INCOMPLETE' WHERE id IN (28, 30);
-UPDATE race SET result_status = 'EMPTY' WHERE id IN (29);
 
 -- Insert individual results
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (1383, 28, 1, NULL, NULL, 213, 3, 'Natiris', NULL, NULL, 58, NULL, NULL, NULL, NULL, 4830000, NULL, 2228000, NULL, NULL, NULL, 7058000, NULL, 0, NOW(), NULL);
@@ -139,3 +135,7 @@ INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, ath
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (1456, 30, 37, 1419, NULL, 454, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_individual_result_id RESTART WITH 1457;
+
+-- Update existing race's result_status
+UPDATE race SET result_status = 'INCOMPLETE' WHERE id IN (28, 30);
+UPDATE race SET race_status = 'PLANNED', result_status = 'EMPTY' WHERE id IN (29);

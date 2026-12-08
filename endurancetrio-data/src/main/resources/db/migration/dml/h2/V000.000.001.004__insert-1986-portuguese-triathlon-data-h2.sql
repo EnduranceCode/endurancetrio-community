@@ -154,6 +154,10 @@ VALUES
   (21, null, 'UNKNOWN');
 
 
+-- Each race is linked to the course of the event that raced it: races 16-18 are the Peniche races
+-- (course 7) and races 19-21 are the Tancos races (course 8). Course 6 belongs to the Espinho
+-- event, for which there are no race records.
+
 -- endurancetrio_hub.course_race table
 --
 INSERT INTO
@@ -165,12 +169,12 @@ VALUES
   (5, 13),
   (5, 14),
   (5, 15),
-  (6, 16),
-  (6, 17),
-  (6, 18),
-  (7, 19),
-  (7, 20),
-  (7, 21);
+  (7, 16),
+  (7, 17),
+  (7, 18),
+  (8, 19),
+  (8, 20),
+  (8, 21);
 
 
 -- endurancetrio_hub.race_hierarchy table
