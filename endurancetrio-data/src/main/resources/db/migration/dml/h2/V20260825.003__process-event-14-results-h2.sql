@@ -41,10 +41,6 @@ INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, yea
 
 ALTER SEQUENCE endurancetrio_hub.seq_athlete_id RESTART WITH 551;
 
--- Update existing race's result_status
-UPDATE race SET result_status = 'COMPLETE' WHERE id IN (39, 40, 41);
-UPDATE race SET race_status = 'PLANNED', result_status = 'EMPTY' WHERE id IN (42, 43);
-
 -- Insert individual results
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (1715, 39, 1, NULL, NULL, 32, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 6479000, NULL, 3571000, NULL, NULL, NULL, 10050000, NULL, 0, NOW(), NULL);
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (1716, 39, 2, NULL, NULL, 79, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 6587000, NULL, 3700000, NULL, NULL, NULL, 10287000, NULL, 0, NOW(), NULL);
@@ -128,3 +124,7 @@ INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, ath
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (1794, 41, 39, 1754, NULL, 550, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_individual_result_id RESTART WITH 1795;
+
+-- Update existing race's result_status
+UPDATE race SET race_status = 'COMPLETED', result_status = 'COMPLETE' WHERE id IN (39, 40, 41);
+UPDATE race SET race_status = 'PLANNED', result_status = 'EMPTY' WHERE id IN (42, 43);

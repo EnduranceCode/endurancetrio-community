@@ -127,7 +127,9 @@ automatically. H2 tests do not require PostgreSQL extensions.
 ## Migration Scripts
 
 The migration scripts are duplicated, when necessary for tests, for each supported database
-(H2 and PostgreSQL) to ensure full compatibility with the targeted databases.
+(H2 and PostgreSQL) to ensure full compatibility with the targeted databases. The EnduranceTrio data
+set is the exception: it is not applied by this application, so only the H2 scripts used by the
+tests are listed.
 
 Scripts **1 to 14** use the retired legacy naming convention. Scripts **15 onwards** use the current
 timestamp-based naming convention.
@@ -137,22 +139,16 @@ timestamp-based naming convention.
    - [V000.000.001.001__create-tables-postgres.sql](migration/ddl/postgres/V000.000.001.001__create-tables-postgres.sql)
 2. Inserts the data of the 1984 triathlon related events in Portugal:
    - [V000.000.001.002__insert-1984-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.002__insert-1984-portuguese-triathlon-data-h2.sql)
-   - [V000.000.001.002__insert-1984-portuguese-triathlon-data-postgres.sql](migration/dml/postgres/V000.000.001.002__insert-1984-portuguese-triathlon-data-postgres.sql)
 3. Inserts the data of the 1985 triathlon related events in Portugal:
-   - [V000.000.001.002__insert-1985-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.003__insert-1985-portuguese-triathlon-data-h2.sql)
-   - [V000.000.001.002__insert-1985-portuguese-triathlon-data-postgres.sql](migration/dml/postgres/V000.000.001.003__insert-1985-portuguese-triathlon-data-postgres.sql)
+   - [V000.000.001.003__insert-1985-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.003__insert-1985-portuguese-triathlon-data-h2.sql)
 4. Inserts the data of the 1986 triathlon related events in Portugal:
-   - [V000.000.001.002__insert-1986-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.004__insert-1986-portuguese-triathlon-data-h2.sql)
-   - [V000.000.001.002__insert-1986-portuguese-triathlon-data-postgres.sql](migration/dml/postgres/V000.000.001.004__insert-1986-portuguese-triathlon-data-postgres.sql)
+   - [V000.000.001.004__insert-1986-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.004__insert-1986-portuguese-triathlon-data-h2.sql)
 5. Inserts the data of the 1987 triathlon related events in Portugal:
-   - [V000.000.001.002__insert-1987-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.005__insert-1987-portuguese-triathlon-data-h2.sql)
-   - [V000.000.001.002__insert-1987-portuguese-triathlon-data-postgres.sql](migration/dml/postgres/V000.000.001.005__insert-1987-portuguese-triathlon-data-postgres.sql)
+   - [V000.000.001.005__insert-1987-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.005__insert-1987-portuguese-triathlon-data-h2.sql)
 6. Inserts the data of the 1988 triathlon related events in Portugal:
-   - [V000.000.001.002__insert-1988-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.006__insert-1988-portuguese-triathlon-data-h2.sql)
-   - [V000.000.001.002__insert-1988-portuguese-triathlon-data-postgres.sql](migration/dml/postgres/V000.000.001.006__insert-1988-portuguese-triathlon-data-postgres.sql)
+   - [V000.000.001.006__insert-1988-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.006__insert-1988-portuguese-triathlon-data-h2.sql)
 7. Inserts the data of the 1989 triathlon related events in Portugal:
-   - [V000.000.001.002__insert-1989-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.007__insert-1989-portuguese-triathlon-data-h2.sql)
-   - [V000.000.001.002__insert-1989-portuguese-triathlon-data-postgres.sql](migration/dml/postgres/V000.000.001.007__insert-1989-portuguese-triathlon-data-postgres.sql)
+   - [V000.000.001.007__insert-1989-portuguese-triathlon-data-h2.sql](migration/dml/h2/V000.000.001.007__insert-1989-portuguese-triathlon-data-h2.sql)
 8. Inserts *Tracker* test data into **EnduranceTrio** application database tables:
    - [V000.000.001.008__insert-test-data-h2.sql](migration/dml/h2/V000.000.001.008__insert-test-data-h2.sql)
    - [V000.000.001.008__insert-test-data-postgres.sql](migration/dml/postgres/V000.000.001.008__insert-test-data-postgres.sql)
@@ -163,169 +159,109 @@ timestamp-based naming convention.
     - [V000.002.000.002__insert-telemetry-management-test-data-h2.sql](migration/dml/h2/V000.002.000.002__insert-telemetry-management-test-data-h2.sql)
     - [V000.002.000.002__insert-telemetry-management-test-data-postgres.sql](migration/dml/postgres/V000.002.000.002__insert-telemetry-management-test-data-postgres.sql)
 11. Creates the **EnduranceTrio** application route database tables:
-    - [V000.002.000.001__create-route-tables-h2.sql](migration/ddl/h2/V000.002.000.003__create-route-tables-h2.sql)
-    - [V000.002.000.001__create-route-tables-postgres.sql](migration/ddl/postgres/V000.002.000.003__create-route-tables-postgres.sql)
+    - [V000.002.000.003__create-route-tables-h2.sql](migration/ddl/h2/V000.002.000.003__create-route-tables-h2.sql)
+    - [V000.002.000.003__create-route-tables-postgres.sql](migration/ddl/postgres/V000.002.000.003__create-route-tables-postgres.sql)
 12. Inserts *Tracker* test data into **EnduranceTrio** application route database tables:
-    - [V000.002.002.002__insert-route-test-data-h2.sql](migration/dml/h2/V000.002.000.004__insert-route-test-data-h2.sql)
-    - [V000.002.002.002__insert-route-test-data-postgres.sql](migration/dml/postgres/V000.002.000.004__insert-route-test-data-postgres.sql)
+    - [V000.002.000.004__insert-route-test-data-h2.sql](migration/dml/h2/V000.002.000.004__insert-route-test-data-h2.sql)
+    - [V000.002.000.004__insert-route-test-data-postgres.sql](migration/dml/postgres/V000.002.000.004__insert-route-test-data-postgres.sql)
 13. Adds auditable columns to the **EnduranceTrio** application event domain database tables:
     - [V000.004.000.001__add-auditable-columns-to-event-tables-h2.sql](migration/ddl/h2/V000.004.000.001__add-auditable-columns-to-event-tables-h2.sql)
     - [V000.004.000.001__add-auditable-columns-to-event-tables-postgres.sql](migration/ddl/postgres/V000.004.000.001__add-auditable-columns-to-event-tables-postgres.sql)
 14. Removes the `DEFAULT CURRENT_TIMESTAMP` from the `created_at` column on event domain tables:
     - [V000.004.000.002__remove-created-at-default-from-event-tables-h2.sql](migration/ddl/h2/V000.004.000.002__remove-created-at-default-from-event-tables-h2.sql)
     - [V000.004.000.002__remove-created-at-default-from-event-tables-postgres.sql](migration/ddl/postgres/V000.004.000.002__remove-created-at-default-from-event-tables-postgres.sql)
-15. Fixes the course sport and title for biatlo events inserted in 1988 and 1989:
-    - [V20260607.001__fix-1988-1989-biatlo-course-types-h2.sql](migration/dml/h2/V20260607.001__fix-1988-1989-biatlo-course-types-h2.sql)
-    - [V20260607.001__fix-1988-1989-biatlo-course-types-postgres.sql](migration/dml/postgres/V20260607.001__fix-1988-1989-biatlo-course-types-postgres.sql)
-16. Swaps the course IDs for the course_race junction table:
-    - [V20260610.001__swap-course-ids-course-race-h2.sql](migration/dml/h2/V20260610.001__swap-course-ids-course-race-h2.sql)
-    - [V20260610.001__swap-course-ids-course-race-postgres.sql](migration/dml/postgres/V20260610.001__swap-course-ids-course-race-postgres.sql)
-17. Reverts the course type fixes for biatlo events inserted in 1988 and 1989:
-    - [V20260610.002__revert-1988-1989-biatlo-course-types-h2.sql](migration/dml/h2/V20260610.002__revert-1988-1989-biatlo-course-types-h2.sql)
-    - [V20260610.002__revert-1988-1989-biatlo-course-types-postgres.sql](migration/dml/postgres/V20260610.002__revert-1988-1989-biatlo-course-types-postgres.sql)
-18. Moves race 148 to course 37:
-    - [V20260610.003__move-race-148-to-course-37-h2.sql](migration/dml/h2/V20260610.003__move-race-148-to-course-37-h2.sql)
-    - [V20260610.003__move-race-148-to-course-37-postgres.sql](migration/dml/postgres/V20260610.003__move-race-148-to-course-37-postgres.sql)
-19. Fixes the event-organizer relationships:
-    - [V20260610.004__fix-event-organizers-h2.sql](migration/dml/h2/V20260610.004__fix-event-organizers-h2.sql)
-    - [V20260610.004__fix-event-organizers-postgres.sql](migration/dml/postgres/V20260610.004__fix-event-organizers-postgres.sql)
-20. Creates the result data model tables:
+15. Creates the result data model tables:
     - [V20260620.001__create-result-data-model-h2.sql](migration/ddl/h2/V20260620.001__create-result-data-model-h2.sql)
     - [V20260620.001__create-result-data-model-postgres.sql](migration/ddl/postgres/V20260620.001__create-result-data-model-postgres.sql)
-21. Renames full_name to long_name and adds birth_name to the athlete table:
+16. Renames full_name to long_name and adds birth_name to the athlete table:
     - [V20260625.001__extend-athlete-name-h2.sql](migration/ddl/h2/V20260625.001__extend-athlete-name-h2.sql)
     - [V20260625.001__extend-athlete-name-postgres.sql](migration/ddl/postgres/V20260625.001__extend-athlete-name-postgres.sql)
-22. Inserts athlete and individual_result data for the 1984 Peniche triathlon event:
+17. Inserts athlete and individual_result data for the 1984 Peniche triathlon event:
     - [V20260626.001__insert-1984-peniche-results-h2.sql](migration/dml/h2/V20260626.001__insert-1984-peniche-results-h2.sql)
-    - [V20260626.001__insert-1984-peniche-results-postgres.sql](migration/dml/postgres/V20260626.001__insert-1984-peniche-results-postgres.sql)
-23. Reorders the columns of the individual_result table to align with the field order of IndividualResultDTO:
+18. Reorders the columns of the individual_result table to align with the field order of IndividualResultDTO:
     - [V20260703.001__reorder-individual-result-columns-h2.sql](migration/ddl/h2/V20260703.001__reorder-individual-result-columns-h2.sql)
     - [V20260703.001__reorder-individual-result-columns-postgres.sql](migration/ddl/postgres/V20260703.001__reorder-individual-result-columns-postgres.sql)
-24. Re-inserts individual_result data for the 1984 Peniche triathlon event with columns in the new order:
+19. Re-inserts individual_result data for the 1984 Peniche triathlon event with columns in the new order:
     - [V20260703.002__reinsert-individual-result-data-h2.sql](migration/dml/h2/V20260703.002__reinsert-individual-result-data-h2.sql)
-    - [V20260703.002__reinsert-individual-result-data-postgres.sql](migration/dml/postgres/V20260703.002__reinsert-individual-result-data-postgres.sql)
-25. Adds `result_status` column to the `race` table:
+20. Adds `result_status` column to the `race` table:
     - [V20260703.003__add-result-status-to-race-h2.sql](migration/ddl/h2/V20260703.003__add-result-status-to-race-h2.sql)
     - [V20260703.003__add-result-status-to-race-postgres.sql](migration/ddl/postgres/V20260703.003__add-result-status-to-race-postgres.sql)
-26. Sets `result_status` on existing race data:
+21. Sets `result_status` on existing race data:
     - [V20260703.004__set-result-status-on-existing-races-h2.sql](migration/dml/h2/V20260703.004__set-result-status-on-existing-races-h2.sql)
-    - [V20260703.004__set-result-status-on-existing-races-postgres.sql](migration/dml/postgres/V20260703.004__set-result-status-on-existing-races-postgres.sql)
-27. Creates the insight section database tables:
+22. Creates the insight section database tables:
     - [V20260707.001__create-insight-tables-h2.sql](migration/ddl/h2/V20260707.001__create-insight-tables-h2.sql)
     - [V20260707.001__create-insight-tables-postgres.sql](migration/ddl/postgres/V20260707.001__create-insight-tables-postgres.sql)
-28. Inserts sample insight articles for development and testing:
-    - [V20260707.002__insert-sample-insights-h2.sql](migration/dml/h2/V20260707.002__insert-sample-insights-h2.sql)
-    - [V20260707.002__insert-sample-insights-postgres.sql](migration/dml/postgres/V20260707.002__insert-sample-insights-postgres.sql)
-29. Adds indexes to optimize query to find non derived races with most recent added results:
+23. Adds indexes to optimize query to find non derived races with most recent added results:
     - [V20260717.001__add-indexes-for-most-recent-added-results-races-h2.sql](migration/ddl/h2/V20260717.001__add-indexes-for-most-recent-added-results-races-h2.sql)
     - [V20260717.001__add-indexes-for-most-recent-added-results-races-postgres.sql](migration/ddl/postgres/V20260717.001__add-indexes-for-most-recent-added-results-races-postgres.sql)
-30. Adds an index to optimize query to find most recent added events:
+24. Adds an index to optimize query to find most recent added events:
     - [V20260718.001__add-index-for-most-recent-added-events-h2.sql](migration/ddl/h2/V20260718.001__add-index-for-most-recent-added-events-h2.sql)
     - [V20260718.001__add-index-for-most-recent-added-events-postgres.sql](migration/ddl/postgres/V20260718.001__add-index-for-most-recent-added-events-postgres.sql)
-31. Correct and update athlete and event data:
-    - [V20260720.001__correct-update-athlete-and-event-data-h2.sql](migration/dml/h2/V20260720.001__correct-update-athlete-and-event-data-h2.sql)
-    - [V20260720.001__correct-update-athlete-and-event-data-postgres.sql](migration/dml/postgres/V20260720.001__correct-update-athlete-and-event-data-postgres.sql)
-32. Changes the insight article full_text column to the unbounded TEXT type:
+25. Changes the insight article full_text column to the unbounded TEXT type:
     - [V20260814.001__change-insight-article-full-text-type-h2.sql](migration/ddl/h2/V20260814.001__change-insight-article-full-text-type-h2.sql)
     - [V20260814.001__change-insight-article-full-text-type-postgres.sql](migration/ddl/postgres/V20260814.001__change-insight-article-full-text-type-postgres.sql)
-33. Updates the insight articles with Paulo Cavaleiro's and Paulo Carvalho's Peniche 1984 stories
-    - [V20260814.002__update-insights-articles-h2.sql](migration/dml/h2/V20260814.002__update-insights-articles-h2.sql)
-    - [V20260814.002__update-insights-articles-postgres.sql](migration/dml/postgres/V20260814.002__update-insights-articles-postgres.sql)
-34. Process the event ID 2 race results
+26. Inserts the insight articles with Paulo Cavaleiro's and Paulo Carvalho's Peniche 1984 stories:
+    - [V20260814.002__insert-insight-articles-h2.sql](migration/dml/h2/V20260814.002__insert-insight-articles-h2.sql)
+27. Process the event ID 2 race results
     - [V20260816.001__process-event-2-results-h2.sql](migration/dml/h2/V20260816.001__process-event-2-results-h2.sql)
-    - [V20260816.001__process-event-2-results-postgres.sql](migration/dml/postgres/V20260816.001__process-event-2-results-postgres.sql)
-35. Processe the event ID 3 race results:
+28. Processe the event ID 3 race results:
     - [V20260817.001__process-event-3-results-h2.sql](migration/dml/h2/V20260817.001__process-event-3-results-h2.sql)
-    - [V20260817.001__process-event-3-results-postgres.sql](migration/dml/postgres/V20260817.001__process-event-3-results-postgres.sql)
-36. Inserts the English translation of Paulo Cavaleiro's insight article:
-    - [V20260817.002__insert-insight-1-english-translation-h2.sql](migration/dml/h2/V20260817.002__insert-insight-1-english-translation-h2.sql)
-    - [V20260817.002__insert-insight-1-english-translation-postgres.sql](migration/dml/postgres/V20260817.002__insert-insight-1-english-translation-postgres.sql)
-37. Processe the event ID 4 race results:
+29. Processe the event ID 4 race results:
     - [V20260818.001__process-event-4-results-h2.sql](migration/dml/h2/V20260818.001__process-event-4-results-h2.sql)
-    - [V20260818.001__process-event-4-results-postgres.sql](migration/dml/postgres/V20260818.001__process-event-4-results-postgres.sql)
-38. Processe the event ID 5 race results:
+30. Processe the event ID 5 race results:
     - [V20260821.001__process-event-5-results-h2.sql](migration/dml/h2/V20260821.001__process-event-5-results-h2.sql)
-    - [V20260821.001__process-event-5-results-postgres.sql](migration/dml/postgres/V20260821.001__process-event-5-results-postgres.sql)
-39. Processe the event ID 6 race results:
+31. Processe the event ID 6 race results:
     - [V20260821.002__process-event-6-results-h2.sql](migration/dml/h2/V20260821.002__process-event-6-results-h2.sql)
-    - [V20260821.002__process-event-6-results-postgres.sql](migration/dml/postgres/V20260821.002__process-event-6-results-postgres.sql)
-40. Processe the event ID 8 race results:
+32. Processe the event ID 8 race results:
     - [V20260821.003__process-event-8-results-h2.sql](migration/dml/h2/V20260821.003__process-event-8-results-h2.sql)
-    - [V20260821.003__process-event-8-results-postgres.sql](migration/dml/postgres/V20260821.003__process-event-8-results-postgres.sql)
-41. Adds indexes supporting deterministic athlete directory ordering:
+33. Adds indexes supporting deterministic athlete directory ordering:
     - [V20260823.001__add-athlete-directory-indexes-h2.sql](migration/ddl/h2/V20260823.001__add-athlete-directory-indexes-h2.sql)
     - [V20260823.001__add-athlete-directory-indexes-postgres.sql](migration/ddl/postgres/V20260823.001__add-athlete-directory-indexes-postgres.sql)
-42. Data housekeeping:
-    - [V20260823.002__data-housekeeping-h2.sql](migration/dml/h2/V20260823.002__data-housekeeping-h2.sql)
-    - [V20260823.002__data-housekeeping-postgres.sql](migration/dml/postgres/V20260823.002__data-housekeeping-postgres.sql)
-43. Processe the event ID 9 race results:
+34. Processe the event ID 9 race results:
     - [V20260824.001__process-event-9-results-h2.sql](migration/dml/h2/V20260824.001__process-event-9-results-h2.sql)
-    - [V20260824.001__process-event-9-results-postgres.sql](migration/dml/postgres/V20260824.001__process-event-9-results-postgres.sql)
-44. Processe the event ID 10 race results:
+35. Processe the event ID 10 race results:
     - [V20260824.002__process-event-10-results-h2.sql](migration/dml/h2/V20260824.002__process-event-10-results-h2.sql)
-    - [V20260824.002__process-event-10-results-postgres.sql](migration/dml/postgres/V20260824.002__process-event-10-results-postgres.sql)
-45. Processe the event ID 11 race results:
+36. Processe the event ID 11 race results:
     - [V20260825.001__process-event-11-results-h2.sql](migration/dml/h2/V20260825.001__process-event-11-results-h2.sql)
-    - [V20260825.001__process-event-11-results-postgres.sql](migration/dml/postgres/V20260825.001__process-event-11-results-postgres.sql)
-46. Processe the event ID 13 race results:
+37. Processe the event ID 13 race results:
     - [V20260825.002__process-event-13-results-h2.sql](migration/dml/h2/V20260825.002__process-event-13-results-h2.sql)
-    - [V20260825.002__process-event-13-results-postgres.sql](migration/dml/postgres/V20260825.002__process-event-13-results-postgres.sql)
-47. Processe the event ID 14 race results:
+38. Processe the event ID 14 race results:
     - [V20260825.003__process-event-14-results-h2.sql](migration/dml/h2/V20260825.003__process-event-14-results-h2.sql)
-    - [V20260825.003__process-event-14-results-postgres.sql](migration/dml/postgres/V20260825.003__process-event-14-results-postgres.sql)
-48. Processe the event ID 15 race results:
+39. Processe the event ID 15 race results:
     - [V20260827.001__process-event-15-results-h2.sql](migration/dml/h2/V20260827.001__process-event-15-results-h2.sql)
-    - [V20260827.001__process-event-15-results-postgres.sql](migration/dml/postgres/V20260827.001__process-event-15-results-postgres.sql)
-49. Processe the event ID 16 race results:
+40. Processe the event ID 16 race results:
     - [V20260828.001__process-event-16-results-h2.sql](migration/dml/h2/V20260828.001__process-event-16-results-h2.sql)
-    - [V20260828.001__process-event-16-results-postgres.sql](migration/dml/postgres/V20260828.001__process-event-16-results-postgres.sql)
-50. Allow null rank on team_result table:
+41. Allow null rank on team_result table:
     - [V20260829.001__allow-null-rank-on-team-result-h2.sql](migration/ddl/h2/V20260829.001__allow-null-rank-on-team-result-h2.sql)
     - [V20260829.001__allow-null-rank-on-team-result-postgres.sql](migration/ddl/postgres/V20260829.001__allow-null-rank-on-team-result-postgres.sql)
-51. Add support for one-off relay competitors and their member athletes:
+42. Add support for one-off relay competitors and their member athletes:
     - [V20260830.001__create-relay-entry-table-h2.sql](migration/ddl/h2/V20260830.001__create-relay-entry-table-h2.sql)
     - [V20260830.001__create-relay-entry-table-postgres.sql](migration/ddl/postgres/V20260830.001__create-relay-entry-table-postgres.sql)
-52. Improve data quality:
-    - [V20260918.001__improve-data-quality-h2.sql](migration/dml/h2/V20260918.001__improve-data-quality-h2.sql)
-    - [V20260918.001__improve-data-quality-postgres.sql](migration/dml/postgres/V20260918.001__improve-data-quality-postgres.sql)
-53. Inserts the São Martinho do Porto Triathlon insight article:
-    - [V20260919.001__insert-sao-martinho-insight-article-postgres.sql](migration/dml/postgres/V20260919.001__insert-sao-martinho-insight-article-postgres.sql)
-54. Correct team result data and merge athlete IDs 455 into 314:
-    - [V20261101.001__correct-results-data-and-merge-athletes-314-455-h2.sql](migration/dml/h2/V20261101.001__correct-results-data-and-merge-athletes-314-455-h2.sql)
-    - [V20261101.001__correct-results-data-and-merge-athletes-314-455-postgres.sql](migration/dml/postgres/V20261101.001__correct-results-data-and-merge-athletes-314-455-postgres.sql)
-55. Process the event ID 17 race results:
+43. Correct team result data and merge athlete IDs 455 into 314:
+    - [V20261101.001__merge-athletes-314-455-h2.sql](migration/dml/h2/V20261101.001__merge-athletes-314-455-h2.sql)
+44. Process the event ID 17 race results:
     - [V20261101.002__process-event-17-results-h2.sql](migration/dml/h2/V20261101.002__process-event-17-results-h2.sql)
-    - [V20261101.002__process-event-17-results-postgres.sql](migration/dml/postgres/V20261101.002__process-event-17-results-postgres.sql)
-56. Process the event ID 18 race results:
+45. Process the event ID 18 race results:
     - [V20261107.001__process-event-18-results-h2.sql](migration/dml/h2/V20261107.001__process-event-18-results-h2.sql)
-    - [V20261107.001__process-event-18-results-postgres.sql](migration/dml/postgres/V20261107.001__process-event-18-results-postgres.sql)
-57. Process the event ID 19 race results:
+46. Process the event ID 19 race results:
     - [V20261107.002__process-event-19-results-h2.sql](migration/dml/h2/V20261107.002__process-event-19-results-h2.sql)
-    - [V20261107.002__process-event-19-results-postgres.sql](migration/dml/postgres/V20261107.002__process-event-19-results-postgres.sql)
-58. Process the event ID 20 race results:
+47. Process the event ID 20 race results:
     - [V20261107.003__process-event-20-results-h2.sql](migration/dml/h2/V20261107.003__process-event-20-results-h2.sql)
-    - [V20261107.003__process-event-20-results-postgres.sql](migration/dml/postgres/V20261107.003__process-event-20-results-postgres.sql)
-59. Process the event ID 21 race results:
+48. Process the event ID 21 race results:
     - [V20261107.004__process-event-21-results-h2.sql](migration/dml/h2/V20261107.004__process-event-21-results-h2.sql)
-    - [V20261107.004__process-event-21-results-postgres.sql](migration/dml/postgres/V20261107.004__process-event-21-results-postgres.sql)
-60. Process the event ID 22 race results:
+49. Process the event ID 22 race results:
     - [V20261107.005__process-event-22-results-h2.sql](migration/dml/h2/V20261107.005__process-event-22-results-h2.sql)
-    - [V20261107.005__process-event-22-results-postgres.sql](migration/dml/postgres/V20261107.005__process-event-22-results-postgres.sql)
-61. Process the event ID 23 race results:
+50. Process the event ID 23 race results:
     - [V20261107.006__process-event-23-results-h2.sql](migration/dml/h2/V20261107.006__process-event-23-results-h2.sql)
-    - [V20261107.006__process-event-23-results-postgres.sql](migration/dml/postgres/V20261107.006__process-event-23-results-postgres.sql)
-62. Merge athlete IDs 552 into 230 and 711 into 629:
+51. Merge athlete IDs 552 into 230 and 711 into 629:
     - [V20261107.007__merge-athletes-629-711-and-230-552-h2.sql](migration/dml/h2/V20261107.007__merge-athletes-629-711-and-230-552-h2.sql)
-    - [V20261107.007__merge-athletes-629-711-and-230-552-postgres.sql](migration/dml/postgres/V20261107.007__merge-athletes-629-711-and-230-552-postgres.sql)
-63. Insert the DNF results of athlete 629 for races 19 and 21:
+52. Insert the DNF results of athlete 629 for races 19 and 21:
     - [V20261107.008__insert-dnf-results-athlete-629-h2.sql](migration/dml/h2/V20261107.008__insert-dnf-results-athlete-629-h2.sql)
-    - [V20261107.008__insert-dnf-results-athlete-629-postgres.sql](migration/dml/postgres/V20261107.008__insert-dnf-results-athlete-629-postgres.sql)
-64. Merge team IDs 59, 66 and 94 into team ID 10 and rename team 10 to NAC:
+53. Merge team IDs 59, 66 and 94 into team ID 10 and rename team 10 to NAC:
     - [V20261107.009__merge-teams-10-59-66-94-h2.sql](migration/dml/h2/V20261107.009__merge-teams-10-59-66-94-h2.sql)
-    - [V20261107.009__merge-teams-10-59-66-94-postgres.sql](migration/dml/postgres/V20261107.009__merge-teams-10-59-66-94-postgres.sql)
-65. Adds indexes supporting event directory filters and ordering:
+54. Adds indexes supporting event directory filters and ordering:
     - [V20261119.001__add-event-directory-indexes-h2.sql](migration/ddl/h2/V20261119.001__add-event-directory-indexes-h2.sql)
     - [V20261119.001__add-event-directory-indexes-postgres.sql](migration/ddl/postgres/V20261119.001__add-event-directory-indexes-postgres.sql)
-66. Recreates the team_result table with the relay duration columns in the IndividualResult field order:
+55. Recreates the team_result table with the relay duration columns in the IndividualResult field order:
     - [V20261125.001__recreate-team-result-with-duration-columns-h2.sql](migration/ddl/h2/V20261125.001__recreate-team-result-with-duration-columns-h2.sql)
     - [V20261125.001__recreate-team-result-with-duration-columns-postgres.sql](migration/ddl/postgres/V20261125.001__recreate-team-result-with-duration-columns-postgres.sql)

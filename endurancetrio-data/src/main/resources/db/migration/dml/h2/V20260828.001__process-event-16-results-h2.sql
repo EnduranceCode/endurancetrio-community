@@ -23,7 +23,6 @@
 SET SCHEMA endurancetrio_hub;
 
 -- Update existing athletes
-
 UPDATE athlete SET long_name = 'Eduardo N. Sebastião', known_name = 'Eduardo N. Sebastião' WHERE id = 562;
 UPDATE athlete SET long_name = 'Luis Krug', known_name = 'Luis Krug' WHERE id = 576;
 
@@ -96,12 +95,6 @@ INSERT INTO team (id, full_name, short_name, city, county, district, version, cr
 INSERT INTO team (id, full_name, short_name, city, county, district, version, created_at, updated_at) VALUES (79, 'BSA', 'BSA', NULL, NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_team_id RESTART WITH 80;
-
--- Update existing race's result_status
-UPDATE race SET result_status = 'INCOMPLETE' WHERE id IN (49, 50, 51);
-UPDATE race SET race_status = 'PLANNED', result_status = 'EMPTY' WHERE id IN (52);
-UPDATE race SET result_status = 'COMPLETE' WHERE id IN (53);
-UPDATE race SET result_status = 'UNKNOWN' WHERE id IN (54, 55, 56);
 
 -- Insert individual results
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (2001, 49, 1, NULL, NULL, 585, 1, 'COQ Sportif', NULL, NULL, NULL, 847000, NULL, NULL, NULL, 4190000, NULL, 2509000, NULL, NULL, NULL, 7546000, NULL, 0, NOW(), NULL);
@@ -407,17 +400,17 @@ UPDATE team_result_individual_result SET individual_result_id = 1989 WHERE indiv
 UPDATE team_result_individual_result SET individual_result_id = 1997 WHERE individual_result_id = 1894;
 
 -- Insert team results
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (14, 49, 1, NULL, NULL, 1, 'COQ Sportif', 3, NULL, NULL, NULL, 23092000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (15, 49, 2, NULL, NULL, 24, 'Associação de Comandos', 3, NULL, NULL, NULL, 24413000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (16, 49, 3, NULL, NULL, 3, 'Natiris', 3, NULL, NULL, NULL, 25162000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (17, 49, 4, NULL, NULL, 42, 'Europa Equipamentos', 3, NULL, NULL, NULL, 25779000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (18, 49, 5, NULL, NULL, 66, 'NAC Martano', 3, NULL, NULL, NULL, 26395000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (19, 49, 6, NULL, NULL, 41, 'Sporting Adidas', 3, NULL, NULL, NULL, 26519000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (20, 49, 7, NULL, NULL, 8, 'CCD/Cascais', 3, NULL, NULL, NULL, 29427000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (21, 49, 8, NULL, NULL, 67, 'Team USA', 3, NULL, NULL, NULL, 29527000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (22, 49, 9, NULL, NULL, 71, 'D. Monte Real', 3, NULL, NULL, NULL, 31776000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (23, 49, 10, NULL, NULL, 27, 'CCD/Loures', 3, NULL, NULL, NULL, 33223000, NULL, NULL, 0, NOW(), NULL);
-INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (24, 49, 11, NULL, NULL, 22, 'Papagaios', 3, NULL, NULL, NULL, 33569000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (14, 53, 1, NULL, NULL, 1, 'COQ Sportif', 3, NULL, NULL, NULL, 23092000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (15, 53, 2, NULL, NULL, 24, 'Associação de Comandos', 3, NULL, NULL, NULL, 24413000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (16, 53, 3, NULL, NULL, 3, 'Natiris', 3, NULL, NULL, NULL, 25162000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (17, 53, 4, NULL, NULL, 42, 'Europa Equipamentos', 3, NULL, NULL, NULL, 25779000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (18, 53, 5, NULL, NULL, 66, 'NAC Martano', 3, NULL, NULL, NULL, 26395000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (19, 53, 6, NULL, NULL, 41, 'Sporting Adidas', 3, NULL, NULL, NULL, 26519000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (20, 53, 7, NULL, NULL, 8, 'CCD/Cascais', 3, NULL, NULL, NULL, 29427000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (21, 53, 8, NULL, NULL, 67, 'Team USA', 3, NULL, NULL, NULL, 29527000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (22, 53, 9, NULL, NULL, 71, 'D. Monte Real', 3, NULL, NULL, NULL, 31776000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (23, 53, 10, NULL, NULL, 27, 'CCD/Loures', 3, NULL, NULL, NULL, 33223000, NULL, NULL, 0, NOW(), NULL);
+INSERT INTO team_result (id, race_id, rank, source_result_id, penalty, team_id, team_name, athletes_count, age_group, para_class, bib, total, points, cumulative_rank, version, created_at, updated_at) VALUES (24, 53, 11, NULL, NULL, 22, 'Papagaios', 3, NULL, NULL, NULL, 33569000, NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_team_result_id RESTART WITH 25;
 
@@ -455,3 +448,9 @@ INSERT INTO team_result_individual_result (team_result_id, individual_result_id)
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (24, 2193);
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (24, 2223);
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (24, 2253);
+
+-- Update existing race's result_status
+UPDATE race SET race_status = 'COMPLETED', result_status = 'INCOMPLETE' WHERE id IN (49, 50, 51);
+UPDATE race SET race_status = 'PLANNED', result_status = 'EMPTY' WHERE id IN (52);
+UPDATE race SET race_status = 'COMPLETED', result_status = 'COMPLETE' WHERE id IN (53);
+UPDATE race SET race_status = 'COMPLETED', result_status = 'UNKNOWN' WHERE id IN (54, 55, 56);

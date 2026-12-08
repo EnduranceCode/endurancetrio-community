@@ -58,9 +58,6 @@ INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, yea
 
 ALTER SEQUENCE endurancetrio_hub.seq_athlete_id RESTART WITH 210;
 
--- Update existing race's result_status
-UPDATE race SET result_status = 'COMPLETE' WHERE id IN (7, 8, 9);
-
 -- Insert individual results
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (389, 7, 1, NULL, NULL, 31, NULL, NULL, NULL, NULL, 17, 918000, NULL, NULL, NULL, 3351000, NULL, 1949000, NULL, NULL, NULL, 6218000, NULL, 0, NOW(), NULL);
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (390, 7, 2, NULL, NULL, 1, NULL, NULL, NULL, NULL, 16, 776000, NULL, NULL, NULL, 3341000, NULL, 2296000, NULL, NULL, NULL, 6413000, NULL, 0, NOW(), NULL);
@@ -192,3 +189,6 @@ INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, ath
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (516, 9, 62, 452, NULL, 209, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_individual_result_id RESTART WITH 517;
+
+-- Update existing race's result_status
+UPDATE race SET result_status = 'COMPLETE' WHERE id IN (7, 8, 9);

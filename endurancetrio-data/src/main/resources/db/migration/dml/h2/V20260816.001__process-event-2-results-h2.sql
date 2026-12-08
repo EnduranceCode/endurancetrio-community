@@ -78,7 +78,7 @@ INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, yea
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (79, 'Artur Parreira', NULL, 'Artur Parreira', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (80, 'Francisco José A. Silva', NULL, 'Francisco José A. Silva', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (81, 'João Manuel F. C. Pedroso', NULL, 'João Manuel F. C. Pedroso', 'MALE', 'POR', NULL, 0, NOW(), NULL);
-INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (82, 'Pascale Lafosse', NULL, 'Pascale Lafosse', 'FEMALE', NULL, NULL, 0, NOW(), NULL);
+INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (82, 'Pascale Lafosse', NULL, 'Pascale Lafosse', 'FEMALE', 'FRA', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (83, 'António José C. Pereira', NULL, 'António José C. Pereira', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (84, 'Gonçalo C. C. C. Meibelles', NULL, 'Gonçalo C. C. C. Meibelles', 'MALE', NULL, NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (85, 'Mário Correia Mendes', NULL, 'Mário Correia Mendes', 'MALE', 'POR', NULL, 0, NOW(), NULL);
@@ -94,7 +94,7 @@ INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, yea
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (95, 'José Lúcio E. Gomes', NULL, 'José Lúcio E. Gomes', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (96, 'Fernando A. Pinho Ferreiro', NULL, 'Fernando A. Pinho Ferreiro', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (97, 'Manuel R. Ameitieizo', NULL, 'Manuel R. Ameitieizo', 'MALE', NULL, NULL, 0, NOW(), NULL);
-INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (98, 'Paulo R. e. Sousa Gomes', NULL, 'Paulo R. e. Sousa Gomes', 'MALE', 'POR', NULL, 0, NOW(), NULL);
+INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (98, 'Paulo Sousa e Gomes', NULL, 'Paulo R. e. Sousa Gomes', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (99, 'José António Ferreira Costa', NULL, 'José António Ferreira Costa', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (100, 'António M. Santos Gomes', NULL, 'António M. Santos Gomes', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (101, 'Luís Acácio Gonçalves', NULL, 'Luís Acácio Gonçalves', 'MALE', 'POR', NULL, 0, NOW(), NULL);
@@ -173,7 +173,7 @@ INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, yea
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (174, 'José Filipe P. L. Melo', NULL, 'José Filipe P. L. Melo', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (175, 'Pedro M. M. S. Marques', NULL, 'Pedro M. M. S. Marques', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (176, 'Herberto José Matzinger', NULL, 'Herberto José Matzinger', 'MALE', NULL, NULL, 0, NOW(), NULL);
-INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (177, 'Anabela Salgado', NULL, 'Anabela Salgado', 'FEMALE', 'POR', NULL, 0, NOW(), NULL);
+INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (177, 'Anabela Feliciano Salgado', NULL, 'Anabela Salgado', 'FEMALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (178, 'Joaquim Jorge B. Baltasar', NULL, 'Joaquim Jorge B. Baltasar', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (179, 'Diamantino S. Santos', NULL, 'Diamantino S. Santos', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (180, 'Paulo Alexandre B. Aguiar', NULL, 'Paulo Alexandre B. Aguiar', 'MALE', 'POR', NULL, 0, NOW(), NULL);
@@ -183,9 +183,6 @@ INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, yea
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (184, 'António A. F. Marinho', NULL, 'António A. F. Marinho', 'MALE', 'POR', NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_athlete_id RESTART WITH 185;
-
--- Update existing race's result_status
-UPDATE race SET result_status = 'INCOMPLETE' WHERE id IN (4, 5, 6);
 
 -- Insert individual results
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (61, 4, 1, NULL, NULL, 31, NULL, NULL, NULL, NULL, NULL, 534000, NULL, NULL, NULL, 4239000, NULL, 1981000, NULL, NULL, NULL, 6754000, NULL, 0, NOW(), NULL);
@@ -518,3 +515,6 @@ INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, ath
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (388, 6, 159, 224, NULL, 184, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_individual_result_id RESTART WITH 389;
+
+-- Update existing race's result_status
+UPDATE race SET result_status = 'INCOMPLETE' WHERE id IN (4, 5, 6);

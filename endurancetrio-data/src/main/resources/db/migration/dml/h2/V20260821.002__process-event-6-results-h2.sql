@@ -49,11 +49,11 @@ INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, yea
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (299, 'Jim Moffix', NULL, 'Jim Moffix', 'MALE', NULL, NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (300, 'António Botelho', NULL, 'António Botelho', 'MALE', NULL, NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (301, 'Manuel Ricardo Machado', NULL, 'Manuel Ricardo Machado', 'MALE', NULL, NULL, 0, NOW(), NULL);
-INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (302, 'Ruth Hunt', NULL, 'Ruth Hunt', 'FEMALE', NULL, NULL, 0, NOW(), NULL);
+INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (302, 'Ruth Catherine Hunt', NULL, 'Ruth Hunt', 'FEMALE', 'HKG', 1955, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (303, 'Rui Sá', NULL, 'Rui Sá', 'MALE', NULL, NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (304, 'Mark Horton', NULL, 'Mark Horton', 'MALE', NULL, NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (305, 'Jesus Carvalho', NULL, 'Jesus Carvalho', 'MALE', NULL, NULL, 0, NOW(), NULL);
-INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (306, 'Kim Isherwood', NULL, 'Kim Isherwood', 'FEMALE', NULL, NULL, 0, NOW(), NULL);
+INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (306, 'Kim Isherwood', NULL, 'Kim Isherwood', 'FEMALE', 'DEN', 1958, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (307, 'Alberto Palha', NULL, 'Alberto Palha', 'MALE', NULL, NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (308, 'António Aníbal', NULL, 'António Aníbal', 'MALE', NULL, NULL, 0, NOW(), NULL);
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (309, 'Mário Alberto T. Sousa', NULL, 'Mário Alberto T. Sousa', 'MALE', NULL, NULL, 0, NOW(), NULL);
@@ -106,9 +106,6 @@ INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, yea
 INSERT INTO athlete (id, long_name, birth_name, known_name, gender, country, year_of_birth, version, created_at, updated_at) VALUES (356, 'Duarte Gonçalves', NULL, 'Duarte Gonçalves', 'MALE', NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_athlete_id RESTART WITH 357;
-
--- Update existing race's result_status
-UPDATE race SET result_status = 'COMPLETE' WHERE id IN (16, 17, 18);
 
 -- Insert individual results
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (879, 16, 1, NULL, NULL, 298, NULL, NULL, NULL, NULL, 126, 723000, NULL, NULL, NULL, 3328000, NULL, 1698000, NULL, NULL, NULL, 5749000, NULL, 0, NOW(), NULL);
@@ -317,3 +314,6 @@ INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, ath
 INSERT INTO individual_result (id, race_id, rank, source_result_id, penalty, athlete_id, team_id, team_name, age_group, para_class, bib, swim, first_bike, first_run, t1, bike, t2, run, second_run, t3, second_bike, total, points, version, created_at, updated_at) VALUES (1082, 18, 94, 980, NULL, 356, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NOW(), NULL);
 
 ALTER SEQUENCE endurancetrio_hub.seq_individual_result_id RESTART WITH 1083;
+
+-- Update existing race's result_status
+UPDATE race SET result_status = 'COMPLETE' WHERE id IN (16, 17, 18);

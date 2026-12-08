@@ -23,15 +23,8 @@
 SET SCHEMA endurancetrio_hub;
 
 -- Insert mising Course/Race relationships
-INSERT INTO
-  course_race (course_id, race_id)
-VALUES
-  (20, 70),
-  (20, 71);
-
--- Update existing race's result_status
-UPDATE race SET race_status = 'COMPLETED', result_status = 'COMPLETE' WHERE id IN (67, 68, 69, 71);
-UPDATE race SET race_status = 'PLANNED', result_status = 'EMPTY' WHERE id IN (70);
+INSERT INTO course_race (course_id, race_id) VALUES (20, 70);
+INSERT INTO course_race (course_id, race_id) VALUES (20, 71);
 
 -- Update existing athletes
 UPDATE athlete SET known_name = 'António Prego' WHERE id = 78;
@@ -357,3 +350,7 @@ INSERT INTO team_result_individual_result (team_result_id, individual_result_id)
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (50, 2732);
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (50, 2737);
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (50, 2740);
+
+-- Update existing race's result_status
+UPDATE race SET race_status = 'COMPLETED', result_status = 'COMPLETE' WHERE id IN (67, 68, 69, 71);
+UPDATE race SET race_status = 'PLANNED', result_status = 'EMPTY' WHERE id IN (70);

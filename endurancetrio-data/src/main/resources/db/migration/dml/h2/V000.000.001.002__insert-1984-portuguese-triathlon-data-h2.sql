@@ -106,8 +106,8 @@ INSERT INTO
   endurancetrio_hub.race (id, race_reference, title, subtitle, gender_category, age_group_id, race_type, race_date, race_time, gun_time, air_temperature, race_status)
 VALUES
   (1, '19840815NAC001-001', 'Triatlo de Peniche', 'Geral', 'OPEN', 1, 'INDIVIDUAL_PARENT', '1984-08-15', '16:00:00', null, null, 'COMPLETED'),
-  (2, '19840815NAC001-002', 'Triatlo de Peniche', 'Femininos', 'FEMALE', 1, 'INDIVIDUAL_DERIVED', '1984-08-15', '16:00:00', null, null, 'COMPLETED'),
-  (3, '19840815NAC001-003', 'Triatlo de Peniche', 'Masculinos', 'MALE', 1, 'INDIVIDUAL_DERIVED', '1984-08-15', '16:00:00', null, null, 'PLANNED');
+  (2, '19840815NAC001-002', 'Triatlo de Peniche', 'Femininos', 'FEMALE', 1, 'INDIVIDUAL_DERIVED', '1984-08-15', '16:00:00', null, null, 'PLANNED'),
+  (3, '19840815NAC001-003', 'Triatlo de Peniche', 'Masculinos', 'MALE', 1, 'INDIVIDUAL_DERIVED', '1984-08-15', '16:00:00', null, null, 'COMPLETED');
 
 ALTER SEQUENCE endurancetrio_hub.seq_race_id RESTART WITH 4;
 

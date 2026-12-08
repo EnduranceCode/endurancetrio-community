@@ -22,8 +22,6 @@
 SET SCHEMA endurancetrio_hub;
 
 -- Merge athlete IDs 552 into 230
-BEGIN;
-
 UPDATE individual_result SET athlete_id = 230 WHERE athlete_id = 552;
 UPDATE author SET athlete_id = 230 WHERE athlete_id = 552;
 DELETE FROM relay_entry_athlete
@@ -32,11 +30,7 @@ DELETE FROM relay_entry_athlete
 UPDATE relay_entry_athlete SET athlete_id = 230 WHERE athlete_id = 552;
 DELETE FROM athlete WHERE id = 552;
 
-COMMIT;
-
 -- Merge athlete IDs 711 into 629
-BEGIN;
-
 UPDATE individual_result SET athlete_id = 629 WHERE athlete_id = 711;
 UPDATE author SET athlete_id = 629 WHERE athlete_id = 711;
 DELETE FROM relay_entry_athlete
@@ -44,8 +38,6 @@ DELETE FROM relay_entry_athlete
     AND relay_entry_id IN (SELECT relay_entry_id FROM relay_entry_athlete WHERE athlete_id = 629);
 UPDATE relay_entry_athlete SET athlete_id = 629 WHERE athlete_id = 711;
 DELETE FROM athlete WHERE id = 711;
-
-COMMIT;
 
 -- Correct the name of athlete of the athletes ID 48 and ID 629
 UPDATE athlete SET long_name = 'José Zacarias Martins', known_name = 'José Zacarias Martins' WHERE id = 48;

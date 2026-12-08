@@ -22,9 +22,6 @@
 
 SET SCHEMA endurancetrio_hub;
 
--- Update existing race's result_status
-UPDATE race SET race_status = 'COMPLETED', result_status = 'COMPLETE' WHERE id IN (77, 78, 79, 80, 81);
-
 -- Update existing athletes
 UPDATE athlete SET known_name = 'Filipe Mello' WHERE id = 174;
 
@@ -164,3 +161,6 @@ INSERT INTO team_result_individual_result (team_result_id, individual_result_id)
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (64, 2928);
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (64, 2930);
 INSERT INTO team_result_individual_result (team_result_id, individual_result_id) VALUES (64, 2943);
+
+-- Update existing race's result_status
+UPDATE race SET race_status = 'COMPLETED', result_status = 'COMPLETE' WHERE id IN (77, 78, 79, 80, 81);

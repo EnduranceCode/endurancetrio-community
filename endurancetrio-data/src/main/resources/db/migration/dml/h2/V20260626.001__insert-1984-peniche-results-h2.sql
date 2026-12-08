@@ -20,11 +20,6 @@
 
 -- Description: Inserts athlete and individual_result data for the 1984 Peniche triathlon event
 
--- Fix race status for the races with id 2 and 3
---
-UPDATE endurancetrio_hub.race SET race_status = 'PLANNED' WHERE id = 2;
-UPDATE endurancetrio_hub.race SET race_status = 'COMPLETED' WHERE id = 3;
-
 -- endurancetrio_hub.athlete table
 --
 INSERT INTO
@@ -35,7 +30,7 @@ VALUES
   (3, 'António José Lamelas', null, 'António José Lamelas', 'MALE', 'POR', null, 0, NOW(), null),
   (4, 'Paulo Cavaleiro', null, 'Paulo Cavaleiro', 'MALE', 'POR', null, 0, NOW(), null),
   (5, 'Manuel Alexandre Correia', null, 'Manuel Alexandre Correia', 'MALE', 'POR', null, 0, NOW(), null),
-  (6, 'José Manuel Trincão Marques', null, 'José Manuel Trincão Marques', 'MALE', 'POR', null, 0, NOW(), null),
+  (6, 'José Manuel Paulo Trincão Marques', null, 'José Trincão Marques', 'MALE', 'POR', 1966, 0, NOW(), null),
   (7, 'Rizério Salgado', null, 'Rizério Salgado', 'MALE', 'POR', null, 0, NOW(), null),
   (8, 'Paulo Jorge Alves', null, 'Paulo Jorge Alves', 'MALE', 'POR', null, 0, NOW(), null),
   (9, 'Luis Nicolau Jesus', null, 'Luis Nicolau Jesus', 'MALE', 'POR', null, 0, NOW(), null),

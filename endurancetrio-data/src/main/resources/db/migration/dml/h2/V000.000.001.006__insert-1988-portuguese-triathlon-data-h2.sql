@@ -207,6 +207,12 @@ VALUES
   (40, 1000, 1, 41000, 1, 10000, 1);
 
 
+-- The 1988 and 1989 events whose titles say "Biatlo" were raced as duathlons (two run legs and one
+-- bike leg, see the duathlon_distance table above), so their courses carry the DUATHLON sport and
+-- "Duatlo" titles. Course 26 is the exception: it was raced as a biatlo (one bike leg and one run
+-- leg, see the biathlon_distance table), so it keeps the BIATHLON sport and the "Biatlo" title.
+-- Event titles keep the historical "Biatlo" naming; only the courses are described by discipline.
+
 -- endurancetrio_hub.course table
 --
 INSERT INTO
@@ -372,6 +378,9 @@ VALUES
   (163, null, 'UNKNOWN');
 
 
+-- Race 148 (V Triatlo de Peniche, Equipas masculinas) belongs to course 37, the Standard course of
+-- its own event (36), and not to course 38, which belongs to the 1º Triatlo de Óbidos.
+
 -- endurancetrio_hub.course_race table
 --
 INSERT INTO
@@ -429,7 +438,7 @@ VALUES
   (37, 145),
   (37, 146),
   (37, 147),
-  (38, 148),
+  (37, 148),
   (38, 149),
   (38, 150),
   (38, 151),

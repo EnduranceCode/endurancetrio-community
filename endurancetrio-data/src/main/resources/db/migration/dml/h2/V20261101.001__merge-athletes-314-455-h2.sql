@@ -19,19 +19,17 @@
 
 -- Description: Correct team_result data and merge athlete IDs 455 into 314
 
-SET search_path TO endurancetrio_hub;
-
-UPDATE team_result SET race_id = 53 WHERE race_id = 49;
-
-BEGIN;
+SET SCHEMA endurancetrio_hub;
 
 UPDATE individual_result SET athlete_id = 314 WHERE athlete_id = 455;
 UPDATE author SET athlete_id = 314 WHERE athlete_id = 455;
-DELETE FROM relay_entry_athlete old_link USING relay_entry_athlete kept_link
-  WHERE old_link.athlete_id = 314
-    AND kept_link.relay_entry_id = old_link.relay_entry_id
-    AND kept_link.athlete_id = 314;
+DELETE FROM relay_entry_athlete
+ WHERE athlete_id = 314
+   AND relay_entry_id IN (
+     SELECT relay_entry_id
+       FROM relay_entry_athlete
+      WHERE athlete_id = 314
+   );
 UPDATE relay_entry_athlete SET athlete_id = 314 WHERE athlete_id = 455;
 DELETE FROM athlete WHERE id = 455;
 
-COMMIT;
