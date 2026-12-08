@@ -352,7 +352,7 @@ class EventWebControllerWebMvcTest {
 
     mockMvc.perform(get(RESULTS_PATH))
       .andExpect(status().isOk())
-      .andExpect(content().string(containsString("This race was planned but had no registered participants")))
+      .andExpect(content().string(containsString("This race produced no results")))
       .andExpect(content().string(not(containsString("data-expand"))));
   }
 
@@ -412,7 +412,7 @@ class EventWebControllerWebMvcTest {
 
     mockMvc.perform(get(RESULTS_PATH))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("This race was planned but had no registered participants")))
+        .andExpect(content().string(containsString("This race produced no results")))
         .andExpect(content().string(not(containsString("data-expand"))));
   }
 
