@@ -29,7 +29,13 @@
 
     <nav data-th-replace="~{fragments/main-navbar :: main-navbar(${metadata})}"></nav>
 
-    <main>
+    <main data-th-with="
+      hasFeaturedEvents=${!#lists.isEmpty(featuredEvents)},
+      hasFeaturedArticles=${!#lists.isEmpty(featuredArticles)},
+      hasLatestRaces=${!#lists.isEmpty(latestRaces)},
+      featuredArticlesHasGreyBackground=${!hasFeaturedEvents},
+      latestRacesHasGreyBackground=${hasFeaturedEvents == hasFeaturedArticles},
+      latestEventsHasGreyBackground=${((hasFeaturedEvents ? 1 : 0) + (hasFeaturedArticles ? 1 : 0) + (hasLatestRaces ? 1 : 0)) % 2 == 0}">
       <section class="hero is-medium">
         <div class="hero-body">
           <div class="columns is-desktop is-8 is-vcentered">
@@ -61,10 +67,12 @@
                 <a class="button is-dark"
                   data-th-href="@{/{language}/mission(language=${language})}"
                   data-th-text="#{page.home.button.mission}">
+                  Mission
                 </a>
                 <a class="button is-link"
                   data-th-href="@{/{language}/events(language=${language})}"
                   data-th-text="#{page.home.button.explore}">
+                  Explore
                 </a>
               </div>
             </div>
@@ -77,145 +85,127 @@
         </div>
       </section>
 
-      <div class="hero is-medium has-background-grey-100">
+      <div class="hero is-medium has-background-grey-100" data-th-unless="${#lists.isEmpty(featuredEvents)}">
         <div class="hero-body">
-          <h2 class="title is-2 mb-6" data-th-text="#{page.home.featured-events.title}"></h2>
+          <h2 class="title is-2 mb-6" data-th-text="#{page.home.featured-events.title}">Featured Events</h2>
 
-          <div data-th-if="${#lists.isEmpty(featuredEvents)}" data-th-remove="tag">
-            <p class="subtitle" data-th-text="#{page.insights.empty}"></p>
-          </div>
-
-          <div data-th-unless="${#lists.isEmpty(featuredEvents)}" data-th-remove="tag">
-            <div class="columns is-desktop is-6 is-vcentered">
-              <div class="column">
-                <div class="card is-stretched" data-th-if="${featuredEventArticle != null}">
-                  <div class="card-image" data-th-if="${featuredEventArticle.featuredImage != null}">
-                    <figure class="image">
-                      <img data-th-src="${featuredEventArticle.featuredImage}"
-                        data-th-alt="${featuredEventArticle.title}"
-                        alt="Article Title">
-                    </figure>
-                  </div>
-                  <div class="card-image" data-th-unless="${featuredEventArticle.featuredImage != null}">
-                    <figure class="image">
-                      <img data-th-src="@{/img/endurancetrio-open-graph.png}"
-                        data-th-alt="${featuredEventArticle.title}"
-                        alt="Article Title">
-                    </figure>
-                  </div>
-                  <div class="card-content">
-                    <div class="mb-3">
-                      <a data-th-href="@{/{lang}/insights/{slug}(lang=${language}, slug=${featuredEventArticle.slug})}">
-                        <p class="title is-3" data-th-text="${featuredEventArticle.title}"></p>
-                        <p class="subtitle is-5" data-th-text="${featuredEventArticle.authorName}"></p>
-                      </a>
-                    </div>
-                    <p data-th-utext="${featuredEventArticle.introText}" data-th-remove="tag"></p>
-                  </div>
+          <div class="columns is-desktop is-6 is-vcentered">
+            <div class="column">
+              <div class="card is-stretched" data-th-if="${featuredEventArticle != null}">
+                <div class="card-image" data-th-if="${featuredEventArticle.featuredImage != null}">
+                  <figure class="image">
+                    <img data-th-src="${featuredEventArticle.featuredImage}"
+                      data-th-alt="${featuredEventArticle.title}"
+                      alt="Article Title">
+                  </figure>
                 </div>
-              </div>
-              <div class="column">
-                <div data-th-each="event : ${featuredEvents}" data-th-remove="tag">
-                  <div data-th-replace="~{fragments/list-items :: simple-event(${event})}"></div>
+                <div class="card-image" data-th-unless="${featuredEventArticle.featuredImage != null}">
+                  <figure class="image">
+                    <img data-th-src="@{/img/endurancetrio-open-graph.png}"
+                      data-th-alt="${featuredEventArticle.title}"
+                      alt="Article Title">
+                  </figure>
+                </div>
+                <div class="card-content">
+                  <div class="mb-3">
+                    <a data-th-href="@{/{lang}/insights/{slug}(lang=${language}, slug=${featuredEventArticle.slug})}">
+                      <p class="title is-3" data-th-text="${featuredEventArticle.title}"></p>
+                      <p class="subtitle is-5" data-th-text="${featuredEventArticle.authorName}"></p>
+                    </a>
+                  </div>
+                  <p data-th-utext="${featuredEventArticle.introText}" data-th-remove="tag"></p>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero is-medium">
-        <div class="hero-body">
-          <h2 class="title is-2 mb-6" data-th-text="#{page.home.featured-articles.title}"></h2>
-
-          <div data-th-if="${#lists.isEmpty(featuredArticles)}" data-th-remove="tag">
-            <p class="subtitle" data-th-text="#{page.insights.empty}"></p>
-          </div>
-
-          <div data-th-unless="${#lists.isEmpty(featuredArticles)}" data-th-remove="tag">
-            <div class="columns is-multiline is-8">
-              <div class="column is-half" data-th-each="article : ${featuredArticles}">
-                <div class="card is-stretched">
-                  <div class="card-image" data-th-if="${article.featuredImage != null}">
-                    <figure class="image">
-                      <img data-th-src="${article.featuredImage}"
-                        data-th-alt="${article.title}"
-                        alt="Article Title">
-                    </figure>
-                  </div>
-                  <div class="card-image" data-th-unless="${article.featuredImage != null}">
-                    <figure class="image">
-                      <img data-th-src="@{/img/endurancetrio-open-graph.png}"
-                        data-th-alt="${article.title}"
-                        alt="Article Title">
-                    </figure>
-                  </div>
-                  <div class="card-content">
-                    <div class="mb-3">
-                      <a data-th-href="@{/{lang}/insights/{slug}(lang=${language}, slug=${article.slug})}">
-                        <p class="title is-3" data-th-text="${article.title}"></p>
-                        <p class="subtitle is-5" data-th-text="${article.authorName}"></p>
-                      </a>
-                    </div>
-                    <p data-th-utext="${article.introText}" data-th-remove="tag"></p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero is-medium has-background-grey-100">
-        <div class="hero-body">
-          <h2 class="title is-2 mb-2" data-th-text="#{page.home.latest-results.title}"></h2>
-          <p class="subtitle is-5 has-text-grey mb-6" data-th-text="#{page.home.latest-results.subtitle}"></p>
-
-          <div data-th-if="${#lists.isEmpty(latestRaces)}" data-th-remove="tag">
-            <p class="subtitle" data-th-text="#{page.insights.empty}"></p>
-          </div>
-
-          <div data-th-unless="${#lists.isEmpty(latestRaces)}" data-th-remove="tag">
-            <div class="columns is-desktop is-6 is-vcentered">
-              <div class="column">
-                <figure class="image">
-                  <svg data-th-replace="~{fragments/svg :: spreadsheets}"></svg>
-                </figure>
-              </div>
-              <div class="column">
-                <div data-th-each="race : ${latestRaces}" data-th-remove="tag">
-                  <div data-th-replace="~{fragments/list-items :: simple-race(${race})}"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero is-medium">
-        <div class="hero-body">
-          <h2 class="title is-2 mb-2" data-th-text="#{page.home.latest-events.title}"></h2>
-          <p class="subtitle is-5 has-text-grey mb-6" data-th-text="#{page.home.latest-events.subtitle}"></p>
-
-          <div data-th-if="${#lists.isEmpty(latestEvents)}" data-th-remove="tag">
-            <p class="subtitle" data-th-text="#{page.insights.empty}"></p>
-          </div>
-
-          <div data-th-unless="${#lists.isEmpty(latestEvents)}" data-th-remove="tag">
-            <div class="columns is-multiline">
-              <div class="column is-half" data-th-each="event : ${latestEvents}">
+            <div class="column">
+              <div data-th-each="event : ${featuredEvents}" data-th-remove="tag">
                 <div data-th-replace="~{fragments/list-items :: simple-event(${event})}"></div>
               </div>
             </div>
-            <div class="buttons is-centered mt-6">
-              <a class="button is-medium is-link"
-                data-th-href="@{/{language}/events(language=${language})}"
-                data-th-text="#{page.home.button.events}">
-              </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero is-medium" data-th-unless="${#lists.isEmpty(featuredArticles)}"
+        data-th-classappend="${featuredArticlesHasGreyBackground} ? 'has-background-grey-100'">
+        <div class="hero-body">
+          <h2 class="title is-2 mb-6" data-th-text="#{page.home.featured-articles.title}">
+            Insights from the Pioneers
+          </h2>
+
+          <div class="columns is-multiline is-8">
+            <div class="column is-half" data-th-each="article : ${featuredArticles}">
+              <div class="card is-stretched">
+                <div class="card-image" data-th-if="${article.featuredImage != null}">
+                  <figure class="image">
+                    <img data-th-src="${article.featuredImage}"
+                      data-th-alt="${article.title}"
+                      alt="Article Title">
+                  </figure>
+                </div>
+                <div class="card-image" data-th-unless="${article.featuredImage != null}">
+                  <figure class="image">
+                    <img data-th-src="@{/img/endurancetrio-open-graph.png}"
+                      data-th-alt="${article.title}"
+                      alt="Article Title">
+                  </figure>
+                </div>
+                <div class="card-content">
+                  <div class="mb-3">
+                    <a data-th-href="@{/{lang}/insights/{slug}(lang=${language}, slug=${article.slug})}">
+                      <p class="title is-3" data-th-text="${article.title}"></p>
+                      <p class="subtitle is-5" data-th-text="${article.authorName}"></p>
+                    </a>
+                  </div>
+                  <p data-th-utext="${article.introText}" data-th-remove="tag"></p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <section class="hero is-medium" data-th-unless="${#lists.isEmpty(latestRaces)}"
+        data-th-classappend="${latestRacesHasGreyBackground} ? 'has-background-grey-100'">
+        <div class="hero-body">
+          <h2 class="title is-2 mb-2" data-th-text="#{page.home.latest-results.title}">Recently Added Results</h2>
+          <p class="subtitle is-5 has-text-grey mb-6" data-th-text="#{page.home.latest-results.subtitle}"></p>
+
+          <div class="columns is-desktop is-6 is-vcentered">
+            <div class="column">
+              <figure class="image">
+                <svg data-th-replace="~{fragments/svg :: spreadsheets}"></svg>
+              </figure>
+            </div>
+            <div class="column">
+              <div data-th-each="race : ${latestRaces}" data-th-remove="tag">
+                <div data-th-replace="~{fragments/list-items :: simple-race(${race})}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hero is-medium" data-th-unless="${#lists.isEmpty(latestEvents)}"
+        data-th-classappend="${latestEventsHasGreyBackground} ? 'has-background-grey-100'">
+        <div class="hero-body">
+          <h2 class="title is-2 mb-2" data-th-text="#{page.home.latest-events.title}">Recently Added Events</h2>
+          <p class="subtitle is-5 has-text-grey mb-6" data-th-text="#{page.home.latest-events.subtitle}"></p>
+
+          <div class="columns is-multiline">
+            <div class="column is-half" data-th-each="event : ${latestEvents}">
+              <div data-th-replace="~{fragments/list-items :: simple-event(${event})}"></div>
+            </div>
+          </div>
+          <div class="buttons is-centered mt-6">
+            <a class="button is-medium is-link"
+              data-th-href="@{/{language}/events(language=${language})}"
+              data-th-text="#{page.home.button.events}">
+              All Events
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer data-th-replace="~{fragments/footer :: footer}"></footer>
