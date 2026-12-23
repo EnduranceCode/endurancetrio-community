@@ -190,9 +190,9 @@ the following redirects:
 - `openapi subdomain` -> `localhost:<PORT>/swagger-ui/index.html`
 
 The template also applies security response headers on every virtual host
-(`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`) and sets the `X-Robots-Tag`
-header (`index, follow` for the main domain and `noindex, nofollow` for the `api` and `openapi`
-subdomains).
+(`X-Content-Type-Options: nosniff`, `Content-Security-Policy: frame-ancestors 'self'`) and sets
+the `X-Robots-Tag` header (`index, follow` for the main domain and `noindex, nofollow` for the
+`api` and `openapi` subdomains).
 
 To use the [provided template](../apache/vhost-template.conf), execute the following command:
 
