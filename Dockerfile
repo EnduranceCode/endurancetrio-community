@@ -26,6 +26,7 @@ COPY ${JAR_FILE} application.jar
 RUN java -Djarmode=tools -jar application.jar extract --layers --launcher --destination extracted
 
 FROM eclipse-temurin:25-jre-alpine
+LABEL org.opencontainers.image.licenses="LicenseRef-FSL-1.1-ALv2"
 WORKDIR /opt/endurancetrio-tracker
 
 # We define a default user 'endurancetrio', but it can be overrided at build time
