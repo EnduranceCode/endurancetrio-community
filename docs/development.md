@@ -1343,6 +1343,49 @@ Flyway migration scripts are **duplicated** for H2 alongside PostgreSQL:
 When adding a new migration, the H2 variant must be added in the same version as the PostgreSQL
 variant. The `application-test.yaml` configures Flyway to use these H2 scripts.
 
+### PostgreSQL migration verification
+
+The `.github/workflows/verify.yml` workflow verifies the codebase on three triggers:
+
+- `pull_request` to `master`
+- `push` of tags matching `tracker-v*`
+- `workflow_dispatch` (manual run)
+
+It runs two jobs:
+
+- `verify` — executes `./mvnw -B verify javadoc:aggregate`
+- `migrations` — runs `PostgresMigrationTest` against a PostgreSQL service container
+
+Both jobs are gated at job level by the `PR_VERIFY` repository configuration variable on pull
+request runs: when `vars.PR_VERIFY == 'true'` the jobs run; when the variable is unset or has any
+other value, both PR jobs are skipped. Tag pushes and manual dispatches always run both jobs,
+regardless of `PR_VERIFY`.
+
+To set the variable in the Tracker repository settings, go to **Settings > Secrets and variables >
+Actions > Variables** and create (or update) a repository variable named `PR_VERIFY` with the value
+`true`.
+
+The `migrations` job also requires a repository Actions secret named `ET_POSTGRES_TEST_PASSWORD`.
+Set it in **Settings > Secrets and variables > Actions > Secrets** to the password used by the
+ephemeral PostgreSQL service container (for example, `postgres`). The workflow passes this secret to
+both the service container and the test environment so credentials are not hard-coded in the
+workflow file.
+
+To run the PostgreSQL migration test locally, start a PostgreSQL instance and execute the test with
+all five environment variables set:
+
+```shell
+ET_POSTGRES_TEST_URL=jdbc:postgresql://localhost:5432/endurancetrio_test \
+  ET_POSTGRES_TEST_USERNAME=postgres \
+  ET_POSTGRES_TEST_PASSWORD=postgres \
+  ET_POSTGRES_TEST_SCHEMA=endurancetrio_tracker \
+  ET_POSTGRES_TEST_OUT_OF_ORDER=false \
+  ./mvnw -B -pl endurancetrio-data test -Dtest=PostgresMigrationTest
+```
+
+When any of the required `ET_POSTGRES_TEST_*` variables is missing or blank, the test is skipped so
+the default local build remains H2-only.
+
 ### Future: Spring Context Integration Tests
 
 The sections above document the **current** pure-Mockito test patterns for the `endurancetrio-app`
