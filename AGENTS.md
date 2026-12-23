@@ -18,18 +18,19 @@ Entrypoint: `com.endurancetrio.app.TrackerApplication` (scans `com.endurancetrio
 
 ## Commands
 
-| Action                 | Command                                                                                                              |
-|------------------------|----------------------------------------------------------------------------------------------------------------------|
-| Build all              | `./mvnw clean install`                                                                                               |
-| Build skip tests       | `./mvnw clean package -DskipTests`                                                                                   |
-| Run (local)            | `./launch-app.sh` (compiles + runs with `local` profile, port 8081)                                                   |
-| Run single module      | `./mvnw -pl endurancetrio-app -am spring-boot:run -Dspring-boot.run.profiles=local`                                  |
-| Run all tests          | `./mvnw verify`                                                                                                      |
-| Run single test class  | `./mvnw -pl endurancetrio-business test -Dtest=RouteServiceMainTest`                                                 |
-| Version bump           | `mvn versions:set -DnewVersion=X.Y.Z` (then `versions:commit` or `versions:revert`)                                  |
-| Generate API key       | `openssl rand -base64 32`                                                                                            |
-| API key bcrypt hash    | `python3 -c "import bcrypt; print(bcrypt.hashpw('KEY'.encode('utf-8'), bcrypt.gensalt(rounds=12)).decode('utf-8'))"` |
-| Docker build & push CI | Triggered by GitHub release or `workflow_dispatch` — see `.github/workflows/publish-image.yml`                       |
+| Action                 | Command                                                                                                                                  |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Build all              | `./mvnw clean install`                                                                                                                   |
+| Build skip tests       | `./mvnw clean package -DskipTests`                                                                                                       |
+| Run (local)            | `./launch-app.sh` (compiles + runs with `local` profile, port 8081)                                                                      |
+| Run single module      | `./mvnw -pl endurancetrio-app -am spring-boot:run -Dspring-boot.run.profiles=local`                                                      |
+| Run all tests          | `./mvnw verify`                                                                                                                          |
+| Run single test class  | `./mvnw -pl endurancetrio-business test -Dtest=RouteServiceMainTest`                                                                     |
+| Version bump           | `mvn versions:set -DnewVersion=X.Y.Z` (then `versions:commit` or `versions:revert`)                                                      |
+| Generate API key       | `openssl rand -base64 32`                                                                                                                |
+| API key bcrypt hash    | `python3 -c "import bcrypt; print(bcrypt.hashpw('KEY'.encode('utf-8'), bcrypt.gensalt(rounds=12)).decode('utf-8'))"`                     |
+| Docker build & push CI | Triggered by GitHub release or `workflow_dispatch` — see `.github/workflows/publish-image.yml`                                           |
+| Security scanning CI   | Triggered by PR (gated by `PR_VERIFY`), `tracker-v*` tag, weekly schedule and `workflow_dispatch` — see `.github/workflows/security.yml` |
 
 ## Local setup
 
@@ -141,6 +142,8 @@ planning issue is the only specification.
 - Multi-stage build (`eclipse-temurin:25-jre-alpine`)
 - Runs as non-root user `endurancetrio` with PUID/PGID host mapping via entrypoint
 - Image published to `ghcr.io/endurancetrio/endurancetrio-tracker`
+- Trivy Docker image scanning runs on `tracker-v*` tags and `workflow_dispatch` in
+  `.github/workflows/security.yml`
 
 ## Release notes
 

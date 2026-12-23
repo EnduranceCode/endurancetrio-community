@@ -13,6 +13,7 @@ an overview of the project, see the [main README.md](../README.md).
 6. [Testing](#testing)
 7. [Programmatic Version Management](#programmatic-version-management)
 8. [SonarQube Cloud Configuration](#sonarqube-cloud-configuration)
+9. [Security Scanning](#security-scanning)
 
 ## Technology Stack
 
@@ -1608,3 +1609,55 @@ as a GitHub Actions workflow, it conflicts with Automatic Analysis.
 
 Results are available in the
 [SonarQube Cloud dashboard](https://sonarcloud.io/project/overview?id=endurancecode_endurancetrio-tracker).
+
+## Security Scanning
+
+The **EnduranceTrio Tracker** repository uses a free security scanning stack coordinated by
+[`.github/workflows/security.yml`](../.github/workflows/security.yml). SonarQube Cloud Automatic
+Analysis remains unchanged; the new tools upload SARIF results to GitHub code scanning only.
+
+### Workflow Triggers and `PR_VERIFY`
+
+The `Security` workflow runs on:
+
+- `pull_request` to `master`
+- `push` of `tracker-v*` tags
+- a weekly schedule at Saturday 03:00 UTC (`cron: '0 3 * * 6'`)
+- manual `workflow_dispatch`
+
+Jobs that run on pull requests (`codeql`, `dependency-review` and `trivy`) are gated by the
+`PR_VERIFY` repository variable and are skipped unless `vars.PR_VERIFY == 'true'`. Tag pushes, the
+scheduled run and manual dispatches run their applicable jobs regardless of `PR_VERIFY`.
+
+### Jobs and Tools
+
+| Job                 | Trigger                                   | Tool and purpose                                                                                                                                                                                                                                                                        |
+|---------------------|-------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `codeql`            | Every event (PR gated by `PR_VERIFY`)     | GitHub CodeQL Java/Kotlin static analysis with a manual Maven build; uploads SARIF to GitHub code scanning without failing on findings.                                                                                                                                                 |
+| `dependency-review` | Pull requests only (gated by `PR_VERIFY`) | GitHub Dependency Review; fails when a pull request introduces a `HIGH` or `CRITICAL` vulnerable dependency.                                                                                                                                                                            |
+| `trivy`             | Every event (PR gated by `PR_VERIFY`)     | Trivy filesystem and configuration scan (`vuln,misconfig,secret`) on every event (`trivy-fs` SARIF category); builds and scans the Docker image with Trivy (`trivy-image` SARIF category) on `tracker-v*` tags and `workflow_dispatch` only. Trivy fails on `HIGH`/`CRITICAL` findings. |
+
+Every third-party action is pinned to a full 40-character commit SHA with a version comment.
+
+### Dependabot
+
+Dependabot vulnerability alerts are enabled in the repository settings so vulnerable dependencies
+raise alerts without Dependabot-authored pull requests. Dependabot security updates remain
+disabled, and there is no `.github/dependabot.yml`; pull request dependency risk is covered by
+Dependency Review instead.
+
+### Local Scans
+
+Run the filesystem and configuration scan locally from the repository root:
+
+```shell
+trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed .
+```
+
+Build the image and scan it for image vulnerabilities:
+
+```shell
+./mvnw -B package -DskipTests
+docker build -t endurancetrio-tracker:local .
+trivy image --severity HIGH,CRITICAL --ignore-unfixed endurancetrio-tracker:local
+```
