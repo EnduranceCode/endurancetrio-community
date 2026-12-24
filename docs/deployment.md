@@ -517,11 +517,12 @@ open the command prompt and `?` to open the built-in help.
 
 > **Log pattern note**
 >
-> The EnduranceTrio Tracker Logback pattern is custom
-> (`%d{yyyy-MM-dd HH:mm:ss} [%thread] [%-5level] %logger{36} - %msg%n`) and lnav may not auto-detect
-> it as a structured log format. lnav can still be used to view and search the log text. No custom
-> lnav format file is shipped or installed by this repository, and no application or Apache logging
-> configuration change is required to use lnav.
+> The EnduranceTrio Tracker uses the Spring Boot default Logback pattern (ISO-8601 timestamp
+> `yyyy-MM-dd'T'HH:mm:ss.SSSXXX` with milliseconds and timezone offset, level, PID, thread,
+> logger, and message). Console and file output use the same structure (console is colorized;
+> file output is plain), which makes the logs suitable for `lnav` structural parsing and time
+> navigation. No custom lnav format file is shipped or installed by this repository, and no
+> application or Apache logging configuration change is required to use lnav.
 
 For further reference, see the [lnav documentation](https://docs.lnav.org/). Optional external
 reading: [Stop Drowning in Log Files: A Complete lnav Mini-Course for Sysadmins and DevOps Engineers](https://joaolealdasilva.medium.com/stop-drowning-in-log-files-a-complete-lnav-mini-course-for-sysadmins-and-devops-engineers-b018d540f7b0).
