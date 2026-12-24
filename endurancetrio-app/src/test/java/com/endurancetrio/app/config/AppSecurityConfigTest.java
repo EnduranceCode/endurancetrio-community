@@ -125,7 +125,8 @@ class AppSecurityConfigTest {
     CorsConfigurationSource source = config.corsConfigurationSource();
 
     assertNull(source.getCorsConfiguration(new MockHttpServletRequest("GET", "/actuator/health")));
-    assertNotNull(source.getCorsConfiguration(new MockHttpServletRequest("GET", "/tracker/v1/routes")));
+    assertNull(source.getCorsConfiguration(new MockHttpServletRequest("GET", "/tracker/v1/routes")));
+    assertNotNull(source.getCorsConfiguration(new MockHttpServletRequest("GET", "/api/tracker/v1/routes")));
   }
 
   @Test

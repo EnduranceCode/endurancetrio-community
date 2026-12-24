@@ -45,7 +45,7 @@ Entrypoint: `com.endurancetrio.app.EnduranceTrioApplication` (port 8080, Thymele
 
 ## Testing
 
-- Tests use H2 in PostgreSQL compatibility mode (`jdbc:h2:mem:endurancetrio_tracker;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;COLLATION=und`)
+- Tests use H2 in PostgreSQL compatibility mode (`jdbc:h2:mem:dev_endurancetrio_community;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;COLLATION=und`)
 - Test config: `endurancetrio-app/src/test/resources/application-test.yaml`
 - Business tests use `@ExtendWith(MockitoExtension.class)` (pure Mockito, no Spring context)
 - Flyway migrations for H2 are in `db/migration/ddl/h2` and `db/migration/dml/h2`
@@ -122,14 +122,13 @@ API keys are bcrypt hashes (cost 12). First account via `FIRST_OWNER` + `FIRST_H
 
 ## Configuration
 
-| File                                | Purpose                                                |
-|-------------------------------------|--------------------------------------------------------|
-| `application.yaml`                  | defaults (datasource, JPA, Flyway, port 8080)          |
-| `application-{local,dev,prod}.yaml` | profile-specific overrides                             |
-| `application-secrets.yaml`          | credentials (gitignored, from `template-secrets.yaml`) |
-| `application-test.yaml`             | H2 in-memory DB for tests                              |
-| `sonar-project.properties`          | SonarQube Cloud project key, host, source encoding     |
-| `pom.xml`                           | `<sonar.organization>`, CPD and analysis exclusions    |
+| File                                | Purpose                                                     |
+|-------------------------------------|-------------------------------------------------------------|
+| `application.yaml`                  | defaults (datasource, JPA, Flyway, port 8080)               |
+| `application-{local,dev,prod}.yaml` | profile-specific overrides                                  |
+| `application-secrets.yaml`          | credentials (gitignored, from `template-secrets.yaml`)      |
+| `application-test.yaml`             | H2 in-memory DB for tests                                   |
+| `pom.xml`                           | SonarQube Cloud organization, project key, host, exclusions |
 
 Profiles: `local` (localhost PG), `dev`/`prod` (env-var PG), `test` (H2). Activate via
 `-Dspring.profiles.active=local` or `-Dspring-boot.run.profiles=local`.

@@ -89,6 +89,12 @@
     <node.version>v26.13.1</node.version>
     <npm.version>11.20.0</npm.version>
     <springdoc.version>3.2.1</springdoc.version>
+    <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+    <sonar.projectKey>endurancecode_endurancetrio-community</sonar.projectKey>
+    <sonar.exclusions>**/db/migration/**/*.sql</sonar.exclusions>
+    <sonar.cpd.exclusions>**/db/migration/**/*.sql</sonar.cpd.exclusions>
+    <sonar.coverage.exclusions>**/model/entity/**,**/model/enumerator/**,**/config/**,.github/**</sonar.coverage.exclusions>
+    <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
     <!-- Mockito 5.24.0 (Boot-managed) pulls objenesis 3.3, which is affected by
          CVE-2026-116486 (fixed in 3.6). Test scope only. Remove this property
          once a Boot 4.2.x release manages Mockito 5.25.0+, which no longer
@@ -177,6 +183,12 @@
           <artifactId>jacoco-maven-plugin</artifactId>
           <version>${jacoco-maven-plugin.version}</version>
         </plugin>
+
+        <plugin>
+          <groupId>org.sonarsource.scanner.maven</groupId>
+          <artifactId>sonar-maven-plugin</artifactId>
+          <version>${sonar-maven-plugin.version}</version>
+        </plugin>
       </plugins>
     </pluginManagement>
 
@@ -225,6 +237,11 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <artifactId>sonar-maven-plugin</artifactId>
       </plugin>
     </plugins>
   </build>

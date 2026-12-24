@@ -41,11 +41,6 @@ on:
         description: 'Suffix to append to the image tag (e.g., staging-fix-login)'
         required: true
         type: string
-      ref:
-        description: 'Branch, tag, or SHA to build from (defaults to master)'
-        required: false
-        default: 'master'
-        type: string
 
 permissions:
   contents: read
@@ -61,15 +56,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # For workflow_dispatch: checkout the user-specified ref.
-          # For release events: github.event.inputs is undefined, so
-          # fall back to github.sha (the release commit).
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.ref || github.sha }}
+          # github.sha is the commit selected in "Use workflow from" for workflow_dispatch
+          # runs and the release commit for release events.
+          ref: ${{ github.sha }}
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '25'
           distribution: 'temurin'
@@ -79,7 +73,7 @@ jobs:
         run: ./mvnw package
 
       - name: Log in to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.GHCR_USERNAME }}
@@ -87,7 +81,7 @@ jobs:
 
       - name: Extract metadata (tags, labels) for Docker
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
@@ -102,9 +96,10 @@ jobs:
             org.opencontainers.image.vendor=EnduranceTrio
             org.opencontainers.image.authors=Ricardo do Canto <https://github.com/EnduranceCode>
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.licenses=LicenseRef-FSL-1.1-ALv2
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: true

@@ -1,0 +1,105 @@
+#
+# Copyright (c) 2011-2026 Ricardo do Canto
+#
+# This file is part of the EnduranceTrio project.
+#
+# Licensed under the Functional Software License (FSL), Version 1.1, ALv2 Future License
+# (the "License");
+#
+# You may not use this file except in compliance with the License. You may obtain a copy
+# of the License at https://fsl.software/
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING WITHOUT LIMITATION WARRANTIES OF FITNESS FOR A PARTICULAR
+# PURPOSE, MERCHANTABILITY, TITLE OR NON-INFRINGEMENT.
+#
+# IN NO EVENT WILL WE HAVE ANY LIABILITY TO YOU ARISING OUT OF OR RELATED TO THE
+# SOFTWARE, INCLUDING INDIRECT, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES,
+# EVEN IF WE HAVE BEEN INFORMED OF THEIR POSSIBILITY IN ADVANCE.
+#
+
+name: Verify
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    tags:
+      - 'community-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    if: ${{ github.event_name != 'pull_request' || vars.PR_VERIFY == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build and verify
+        run: ./mvnw -B verify javadoc:aggregate
+
+      - name: Analyze with SonarQube Cloud
+        if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.SONAR_ENABLED == 'true' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: ./mvnw -B sonar:sonar
+
+  migrations:
+    if: ${{ github.event_name != 'pull_request' || vars.PR_VERIFY == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: endurancetrio_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ${{ secrets.ET_POSTGRES_TEST_PASSWORD }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Run PostgreSQL migration test
+        env:
+          ET_POSTGRES_TEST_URL: jdbc:postgresql://localhost:5432/endurancetrio_test
+          ET_POSTGRES_TEST_USERNAME: postgres
+          ET_POSTGRES_TEST_PASSWORD: ${{ secrets.ET_POSTGRES_TEST_PASSWORD }}
+          ET_POSTGRES_TEST_SCHEMA: endurancetrio_hub
+          ET_POSTGRES_TEST_OUT_OF_ORDER: 'false'
+        run: ./mvnw -B -pl endurancetrio-data test -Dtest=PostgresMigrationTest
