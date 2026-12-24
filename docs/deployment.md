@@ -164,6 +164,29 @@ chain and are not reachable from outside the container.
 >
 > + **{TRACKER_EXT_PORT}** : The external port on the Docker host for accessing the application
 
+### Helper script
+
+To copy the deployment helper script from the GitHub repository to the deployment server, execute
+the following commands on the server:
+
+```shell
+sudo wget -O /opt/endurancetrio-tracker/run-deployment.sh \
+  https://raw.githubusercontent.com/EnduranceCode/endurancetrio-tracker/refs/heads/master/docker/deployment/run-deployment.sh
+sudo chmod +x /opt/endurancetrio-tracker/run-deployment.sh
+```
+
+The script requires `lnav`; see [Log analysis with lnav](#log-analysis-with-lnav) for
+installation instructions. It runs
+`docker compose -p endurancetrio-tracker -f /opt/endurancetrio-tracker/docker-compose.yaml up -d`
+and then follows the container logs in `lnav`. Run it from any working directory:
+
+```shell
+/opt/endurancetrio-tracker/run-deployment.sh
+```
+
+After a successful deployment, logs stream in `lnav`. Press `q` to leave the log view; the
+containers keep running detached. Use `--help` to see the script options.
+
 ## Reverse Proxy Setup
 
 To ensure that the necessary [Apache Server](https://httpd.apache.org/) modules for reverse
