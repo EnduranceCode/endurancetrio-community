@@ -86,7 +86,7 @@
     <sonar.projectKey>endurancecode_endurancetrio-tracker</sonar.projectKey>
     <sonar.exclusions>**/db/migration/**/*.sql</sonar.exclusions>
     <sonar.cpd.exclusions>**/db/migration/**/*.sql</sonar.cpd.exclusions>
-    <sonar.coverage.exclusions>**/model/entity/**,**/model/enumerator/**,**/config/**</sonar.coverage.exclusions>
+    <sonar.coverage.exclusions>**/model/entity/**,**/model/enumerator/**,**/config/**,.github/**</sonar.coverage.exclusions>
     <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
