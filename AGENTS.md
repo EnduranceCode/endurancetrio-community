@@ -31,6 +31,7 @@ Entrypoint: `com.endurancetrio.app.TrackerApplication` (scans `com.endurancetrio
 | API key bcrypt hash    | `python3 -c "import bcrypt; print(bcrypt.hashpw('KEY'.encode('utf-8'), bcrypt.gensalt(rounds=12)).decode('utf-8'))"`                     |
 | Docker build & push CI | Triggered by GitHub release or `workflow_dispatch` — see `.github/workflows/publish-image.yml`                                           |
 | Security scanning CI   | Triggered by PR (gated by `PR_VERIFY`), `tracker-v*` tag, weekly schedule and `workflow_dispatch` — see `.github/workflows/security.yml` |
+| SonarQube Cloud CI     | Runs in the `verify` job of `.github/workflows/verify.yml` (PR gated by `PR_VERIFY`, `tracker-v*` tag and `workflow_dispatch`)           |
 
 ## Local setup
 
