@@ -1662,11 +1662,11 @@ scheduled run and manual dispatches run their applicable jobs regardless of `PR_
 
 ### Jobs and Tools
 
-| Job                 | Trigger                                   | Tool and purpose                                                                                                                                                                                                                                                                        |
-|---------------------|-------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `codeql`            | Every event (PR gated by `PR_VERIFY`)     | GitHub CodeQL Java/Kotlin static analysis with a manual Maven build; uploads SARIF to GitHub code scanning without failing on findings.                                                                                                                                                 |
-| `dependency-review` | Pull requests only (gated by `PR_VERIFY`) | GitHub Dependency Review; fails when a pull request introduces a `HIGH` or `CRITICAL` vulnerable dependency.                                                                                                                                                                            |
-| `trivy`             | Every event (PR gated by `PR_VERIFY`)     | Trivy filesystem and configuration scan (`vuln,misconfig,secret`) on every event (`trivy-fs` SARIF category); builds and scans the Docker image with Trivy (`trivy-image` SARIF category) on `tracker-v*` tags and `workflow_dispatch` only. Trivy fails on `HIGH`/`CRITICAL` findings. |
+| Job                 | Trigger                                   | Tool and purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+|---------------------|-------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `codeql`            | Every event (PR gated by `PR_VERIFY`)     | GitHub CodeQL Java/Kotlin static analysis with a manual Maven build; uploads SARIF to GitHub code scanning without failing on findings.                                                                                                                                                                                                                                                                                                                                                                 |
+| `dependency-review` | Pull requests only (gated by `PR_VERIFY`) | GitHub Dependency Review; fails when a pull request introduces a `HIGH` or `CRITICAL` vulnerable dependency.                                                                                                                                                                                                                                                                                                                                                                                            |
+| `trivy`             | Every event (PR gated by `PR_VERIFY`)     | Trivy filesystem and configuration scan (`vuln,misconfig,secret`) on every event (`trivy-fs` SARIF category); builds and scans the Docker image with Trivy (`trivy-image` SARIF category) on `tracker-v*` tags and `workflow_dispatch` only. Trivy fails on `HIGH`/`CRITICAL` findings. The job runs `./mvnw -DskipTests -Djacoco.skip=true install` first so Trivy resolves Java dependencies from the local Maven cache instead of Maven Central, avoiding HTTP 429 rate limits on shared runner IPs. |
 
 Every third-party action is pinned to a full 40-character commit SHA with a version comment.
 
@@ -1687,6 +1687,11 @@ the newest Trivy release on each run. The vulnerability database is always downl
 results stay current either way. A new Trivy release can add rules that fail the gate on
 unchanged code; the weekly scheduled run surfaces such changes before they block a pull request.
 To pin again for reproducibility, set `version` to a release tag such as `v0.77.0`.
+
+Trivy resolves Java dependencies from the local `~/.m2` cache. When the cache is missing a POM,
+Trivy downloads it from Maven Central and can fail with HTTP 429 on shared CI IPs, before producing
+a SARIF report; the filesystem SARIF upload is skipped when no report exists, and the job summary
+states that no report was produced.
 
 ### Accepted Trivy Findings
 
