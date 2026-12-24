@@ -59,7 +59,7 @@ jobs:
         run: ./mvnw -B verify javadoc:aggregate
 
       - name: Analyze with SonarQube Cloud
-        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.SONAR_ENABLED == 'true' }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: ./mvnw -B sonar:sonar

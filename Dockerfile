@@ -36,7 +36,9 @@ ENV APP_USER=${APP_USER}
 # We set the APP_HOME value matching the WORKDIR path
 ENV APP_HOME=/opt/endurancetrio-tracker
 
-RUN addgroup -S "${APP_USER}" && adduser -S "${APP_USER}" -G "${APP_USER}" && apk --no-cache add curl shadow su-exec
+RUN addgroup -S "${APP_USER}" && adduser -S "${APP_USER}" -G "${APP_USER}" && \
+    apk --no-cache add curl shadow su-exec && \
+    apk upgrade --no-cache busybox openssl
 
 COPY --from=builder /opt/endurancetrio-tracker/extracted/dependencies/ ./
 COPY --from=builder /opt/endurancetrio-tracker/extracted/spring-boot-loader/ ./

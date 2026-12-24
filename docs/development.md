@@ -1576,6 +1576,12 @@ Pull requests from forks do not receive repository secrets, so the analysis step
 them through its `if` condition: the fork build and tests still run, and only the analysis is
 skipped.
 
+The `Analyze with SonarQube Cloud` step is additionally gated by the `SONAR_ENABLED` **repository
+variable**: it runs only when `vars.SONAR_ENABLED == 'true'` and the event is not a fork pull
+request. When `SONAR_ENABLED` is unset or `'false'`, the step is skipped while the `verify` job
+still builds, tests and generates Javadoc. `PR_VERIFY` is unchanged and continues to control only
+whether the `verify` and `migrations` jobs run on pull requests.
+
 Behaviour change from Automatic Analysis: Automatic Analysis analysed every pull request, whereas CI
 analysis runs only on pull requests when `PR_VERIFY` is `'true'`. Pull requests opened while the
 variable is unset or `'false'` receive no SonarQube Cloud analysis or decoration.
@@ -1606,6 +1612,11 @@ The following configuration is in place for the project:
    Projects** permission, stored in the repository secrets for the workflow.
 3. **`.sonarcloud.properties`** — configuration for SonarQube Cloud Automatic Analysis only; it is
    not used by the CI workflow while Automatic Analysis remains disabled.
+4. **GitHub Actions repository variable `SONAR_ENABLED`** — set to `'true'` in repositories where
+   CI-based SonarQube Cloud analysis should run. When unset, the `Analyze with SonarQube Cloud` step
+   in [`.github/workflows/verify.yml`](../.github/workflows/verify.yml) is skipped and the `verify`
+   job still builds, tests and generates Javadoc. This must be a **repository variable** (Settings →
+   Secrets and variables → Actions → Variables).
 
 ### Manual Analysis (CLI)
 

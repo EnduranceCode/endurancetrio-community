@@ -18,20 +18,20 @@ Entrypoint: `com.endurancetrio.app.TrackerApplication` (scans `com.endurancetrio
 
 ## Commands
 
-| Action                 | Command                                                                                                                                  |
-|------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| Build all              | `./mvnw clean install`                                                                                                                   |
-| Build skip tests       | `./mvnw clean package -DskipTests`                                                                                                       |
-| Run (local)            | `./launch-app.sh` (compiles + runs with `local` profile, port 8081)                                                                      |
-| Run single module      | `./mvnw -pl endurancetrio-app -am spring-boot:run -Dspring-boot.run.profiles=local`                                                      |
-| Run all tests          | `./mvnw verify`                                                                                                                          |
-| Run single test class  | `./mvnw -pl endurancetrio-business test -Dtest=RouteServiceMainTest`                                                                     |
-| Version bump           | `mvn versions:set -DnewVersion=X.Y.Z` (then `versions:commit` or `versions:revert`)                                                      |
-| Generate API key       | `openssl rand -base64 32`                                                                                                                |
-| API key bcrypt hash    | `python3 -c "import bcrypt; print(bcrypt.hashpw('KEY'.encode('utf-8'), bcrypt.gensalt(rounds=12)).decode('utf-8'))"`                     |
-| Docker build & push CI | Triggered by GitHub release or `workflow_dispatch` — see `.github/workflows/publish-image.yml`                                           |
-| Security scanning CI   | Triggered by PR (gated by `PR_VERIFY`), `tracker-v*` tag, weekly schedule and `workflow_dispatch` — see `.github/workflows/security.yml` |
-| SonarQube Cloud CI     | Runs in the `verify` job of `.github/workflows/verify.yml` (PR gated by `PR_VERIFY`, `tracker-v*` tag and `workflow_dispatch`)           |
+| Action                 | Command                                                                                                                                                                                                                            |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Build all              | `./mvnw clean install`                                                                                                                                                                                                             |
+| Build skip tests       | `./mvnw clean package -DskipTests`                                                                                                                                                                                                 |
+| Run (local)            | `./launch-app.sh` (compiles + runs with `local` profile, port 8081)                                                                                                                                                                |
+| Run single module      | `./mvnw -pl endurancetrio-app -am spring-boot:run -Dspring-boot.run.profiles=local`                                                                                                                                                |
+| Run all tests          | `./mvnw verify`                                                                                                                                                                                                                    |
+| Run single test class  | `./mvnw -pl endurancetrio-business test -Dtest=RouteServiceMainTest`                                                                                                                                                               |
+| Version bump           | `mvn versions:set -DnewVersion=X.Y.Z` (then `versions:commit` or `versions:revert`)                                                                                                                                                |
+| Generate API key       | `openssl rand -base64 32`                                                                                                                                                                                                          |
+| API key bcrypt hash    | `python3 -c "import bcrypt; print(bcrypt.hashpw('KEY'.encode('utf-8'), bcrypt.gensalt(rounds=12)).decode('utf-8'))"`                                                                                                               |
+| Docker build & push CI | Triggered by GitHub release or `workflow_dispatch` — see `.github/workflows/publish-image.yml`                                                                                                                                     |
+| Security scanning CI   | Triggered by PR (gated by `PR_VERIFY`), `tracker-v*` tag, weekly schedule and `workflow_dispatch` — see `.github/workflows/security.yml`                                                                                           |
+| SonarQube Cloud CI     | Runs in the `verify` job of `.github/workflows/verify.yml` (PR gated by `PR_VERIFY`, `tracker-v*` tag and `workflow_dispatch`); the `Analyze with SonarQube Cloud` step requires the repository variable `SONAR_ENABLED == 'true'` |
 
 ## Local setup
 
