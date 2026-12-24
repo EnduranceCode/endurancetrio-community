@@ -101,11 +101,17 @@ jobs:
           scan-type: fs
           scan-ref: .
           scanners: vuln,misconfig,secret
+          trivyignores: .trivyignore
+          version: latest
           format: sarif
           output: trivy-fs.sarif
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+
+      - name: Summarize Trivy filesystem findings
+        if: always()
+        run: python3 .github/scripts/trivy-summary.py trivy-fs.sarif "Trivy filesystem and configuration"
 
       - name: Upload Trivy filesystem SARIF
         if: always()
@@ -137,11 +143,16 @@ jobs:
           scan-type: image
           image-ref: endurancetrio-tracker:ci
           scanners: vuln
+          version: latest
           format: sarif
           output: trivy-image.sarif
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+
+      - name: Summarize Trivy image findings
+        if: ${{ always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/tracker-v')) }}
+        run: python3 .github/scripts/trivy-summary.py trivy-image.sarif "Trivy Docker image"
 
       - name: Upload Trivy image SARIF
         if: ${{ always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/tracker-v')) }}

@@ -1670,6 +1670,32 @@ scheduled run and manual dispatches run their applicable jobs regardless of `PR_
 
 Every third-party action is pinned to a full 40-character commit SHA with a version comment.
 
+### Reading Trivy Results
+
+The Trivy steps scan with SARIF output, so the raw job log only shows the exit code. To find why a
+`trivy` job failed:
+
+- **Job summary** — open the run's **Summary** page. The `Summarize Trivy filesystem findings`
+  (and, on tags and dispatches, `Summarize Trivy Docker image findings`) step lists every
+  `HIGH`/`CRITICAL` finding with its severity, rule ID, file and line. The same table is printed to
+  the job log by `.github/scripts/trivy-summary.py`.
+- **Code scanning** — the **Security** tab filtered by tool `Trivy` shows the same alerts, split by
+  the `trivy-fs` and `trivy-image` categories.
+
+Both Trivy steps use `version: latest` through the `version` input of `trivy-action`, so they install
+the newest Trivy release on each run. The vulnerability database is always downloaded fresh, so
+results stay current either way. A new Trivy release can add rules that fail the gate on
+unchanged code; the weekly scheduled run surfaces such changes before they block a pull request.
+To pin again for reproducibility, set `version` to a release tag such as `v0.77.0`.
+
+### Accepted Trivy Findings
+
+[`.trivyignore`](../.trivyignore) at the repository root lists the accepted findings the `trivy`
+filesystem scan must not fail on. Each entry is documented in the file with its justification.
+Currently it accepts `AVD-DS-0002` (the image runs as root): the entrypoint starts as root to map
+PUID/PGID and then drops privileges to `APP_USER` with `su-exec`, so a `USER` directive would break
+that mapping. Add an entry only with a documented justification.
+
 ### Dependabot
 
 Dependabot vulnerability alerts are enabled in the repository settings so vulnerable dependencies
