@@ -82,6 +82,8 @@ jobs:
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 300
 
   trivy:
     if: ${{ github.event_name != 'pull_request' || vars.PR_VERIFY == 'true' }}
@@ -110,7 +112,7 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
-          scanners: vuln,misconfig,secret
+          scanners: misconfig,secret
           trivyignores: .trivyignore
           version: latest
           format: sarif
@@ -131,12 +133,72 @@ jobs:
           sarif_file: trivy-fs.sarif
           category: trivy-fs
 
+      - name: Gate application dependencies
+        if: ${{ !cancelled() }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: rootfs
+          scan-ref: endurancetrio-app/target
+          skip-dirs: endurancetrio-app/target/node
+          scanners: vuln
+          trivyignores: .trivyignore
+          version: latest
+          format: sarif
+          output: trivy-deps-gate.sarif
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Report application dependencies
+        if: ${{ !cancelled() }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: rootfs
+          scan-ref: endurancetrio-app/target
+          skip-dirs: endurancetrio-app/target/node
+          scanners: vuln
+          trivyignores: .trivyignore
+          version: latest
+          format: sarif
+          output: trivy-deps.sarif
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          limit-severities-for-sarif: false
+          ignore-unfixed: false
+          exit-code: '0'
+
+      - name: Summarize Trivy dependency findings
+        if: always()
+        run: python3 .github/scripts/trivy-summary.py deps | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Trivy dependency SARIF
+        if: ${{ always() && hashFiles('trivy-deps.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy-deps.sarif
+          category: trivy-deps
+
       - name: Build Docker image
-        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/community-v')) }}
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/community-v')) }}
         run: docker build -t endurancetrio-community:ci .
 
-      - name: Scan Docker image
-        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/community-v')) }}
+      - name: Gate Docker image
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/community-v')) }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: endurancetrio-community:ci
+          scanners: vuln
+          version: latest
+          format: sarif
+          output: trivy-image-gate.sarif
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Report Docker image
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/community-v')) }}
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
@@ -145,17 +207,17 @@ jobs:
           version: latest
           format: sarif
           output: trivy-image.sarif
-          severity: HIGH,CRITICAL
-          limit-severities-for-sarif: true
-          ignore-unfixed: true
-          exit-code: '1'
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          limit-severities-for-sarif: false
+          ignore-unfixed: false
+          exit-code: '0'
 
       - name: Summarize Trivy image findings
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/community-v')) }}
+        if: ${{ always() && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/community-v')) }}
         run: python3 .github/scripts/trivy-summary.py image | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Trivy image SARIF
-        if: ${{ always() && hashFiles('trivy-image.sarif') != '' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/community-v')) }}
+        if: ${{ always() && hashFiles('trivy-image.sarif') != '' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/community-v')) }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-image.sarif

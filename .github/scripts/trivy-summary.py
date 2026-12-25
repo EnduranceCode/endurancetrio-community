@@ -25,6 +25,7 @@ from pathlib import Path
 
 SCAN_FILES = {
     "fs": ("trivy-fs.sarif", "Trivy filesystem and configuration"),
+    "deps": ("trivy-deps.sarif", "Trivy application dependencies"),
     "image": ("trivy-image.sarif", "Trivy Docker image"),
 }
 
@@ -32,12 +33,10 @@ SCAN_FILES = {
 def resolve_scan(argv):
     """Return the SARIF path and title for the scan key passed on the command line."""
     scan = argv[1] if len(argv) == 2 else ""
-    if scan == "fs":
-        sarif_name, title = SCAN_FILES["fs"]
-    elif scan == "image":
-        sarif_name, title = SCAN_FILES["image"]
+    if scan in SCAN_FILES:
+        sarif_name, title = SCAN_FILES[scan]
     else:
-        raise SystemExit("usage: trivy-summary.py fs|image")
+        raise SystemExit("usage: trivy-summary.py fs|deps|image")
     root = Path(__file__).resolve().parents[2]
     return root / sarif_name, title
 
@@ -53,7 +52,7 @@ def render_report(sarif_path, title):
     rules = {rule["id"]: rule for rule in run["tool"]["driver"].get("rules", [])}
     results = run.get("results", [])
     if not results:
-        lines.append("No HIGH or CRITICAL findings.")
+        lines.append("No findings.")
         return "\n".join(lines) + "\n"
     lines += ["| Severity | Rule | Location | Finding |", "|---|---|---|---|"]
     for result in results:
