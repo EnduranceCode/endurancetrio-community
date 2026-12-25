@@ -1,6 +1,6 @@
 ---
 name: determine-version
-description: Determine the correct next version for the current state of the EnduranceTrio Community codebase using SemVer (https://semver.org/). Verifies that the last community tag matches the last published GitHub release, analyses commits and changes since that tag, proposes a version with rationale, and—after authorization—applies it with set-version.sh (local tag, or tag pushed to origin).
+description: Determine the correct next version for the current state of the EnduranceTrio codebase using SemVer (https://semver.org/). Verifies that the last community tag matches the last published GitHub release, analyses commits and changes since that tag, proposes a version with rationale, and—after authorization—applies it with set-version.sh (local tag, or tag pushed to origin).
 ---
 
 # Determine the next version

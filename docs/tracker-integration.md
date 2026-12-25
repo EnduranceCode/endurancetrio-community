@@ -2,7 +2,7 @@
 
 This document describes how the
 [**EnduranceTrio Tracker**](https://github.com/EnduranceCode/endurancetrio-tracker) repository
-is integrated into the **EnduranceTrio Community** project. For an overview of the integrations
+is integrated into the **EnduranceTrio** project. For an overview of the integrations
 approach, see the [main README.md](../README.md#integrations).
 
 The Tracker API surface is documented in
@@ -24,7 +24,7 @@ Code flows in one direction only:
 
     Tracker → Community
 
-When merging **EnduranceTrio Tracker** into **EnduranceTrio Community**:
+When merging **EnduranceTrio Tracker** into **EnduranceTrio**:
 
 - Upstream code is never modified downstream
 - Changes flow only via controlled merges of released versions

@@ -1801,7 +1801,10 @@ The `.github/workflows/verify.yml` workflow verifies the codebase on three trigg
 
 It runs two jobs:
 
-- `verify` — executes `./mvnw -B verify javadoc:aggregate`
+- `verify` — executes `./mvnw -B verify javadoc:aggregate` and then `npm run format:check`
+  from `endurancetrio-app/src/main/resources/webpack/` using the Node/npm installed by
+  `frontend-maven-plugin` in `endurancetrio-app/target/node` (no `actions/setup-node` or
+  second `npm ci`)
 - `migrations` — runs `PostgresMigrationTest` against a PostgreSQL service container
 
 Both jobs are gated at job level by the `PR_VERIFY` repository configuration variable on pull
@@ -1827,7 +1830,7 @@ ET_POSTGRES_TEST_URL=jdbc:postgresql://localhost:5432/endurancetrio_test \
   ET_POSTGRES_TEST_USERNAME=postgres \
   ET_POSTGRES_TEST_PASSWORD=postgres \
   ET_POSTGRES_TEST_SCHEMA=endurancetrio_hub \
-  ET_POSTGRES_TEST_OUT_OF_ORDER=false \
+  ET_POSTGRES_TEST_OUT_OF_ORDER=true \
   ./mvnw -B -pl endurancetrio-data test -Dtest=PostgresMigrationTest
 ```
 
@@ -2347,9 +2350,10 @@ existing triggers:
 
 The `verify` job is gated by the `PR_VERIFY` repository variable and is skipped on pull requests
 unless `vars.PR_VERIFY == 'true'`. Tag pushes and manual dispatches run regardless of `PR_VERIFY`.
-The job runs in two steps. First, `./mvnw -B verify javadoc:aggregate` builds, tests and generates
-the JaCoCo reports without any SonarQube credential. Second, `./mvnw -B sonar:sonar` runs the
-analysis, reusing the `target/` output of the first step in the same workspace. `SONAR_TOKEN` is
+The job also runs the frontend `npm run format:check` after the build. For SonarQube Cloud it
+runs two Maven steps. First, `./mvnw -B verify javadoc:aggregate` builds, tests and generates the
+JaCoCo reports without any SonarQube credential. Second, `./mvnw -B sonar:sonar` runs the analysis,
+reusing the `target/` output of the first step in the same workspace. `SONAR_TOKEN` is
 exposed only to the second step, so the test JVMs never receive it. The job uses the same Temurin
 Java 25 setup and SHA-pinned `actions/checkout` / `actions/setup-java` actions as the verification
 workflow, with `fetch-depth: 0` for SCM metadata and `persist-credentials: false` so the checkout

@@ -58,6 +58,10 @@ jobs:
       - name: Build and verify
         run: ./mvnw -B verify javadoc:aggregate
 
+      - name: Check frontend formatting
+        working-directory: endurancetrio-app/src/main/resources/webpack
+        run: PATH="$GITHUB_WORKSPACE/endurancetrio-app/target/node:$PATH" npm run format:check
+
       - name: Analyze with SonarQube Cloud
         if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.SONAR_ENABLED == 'true' }}
         env:
@@ -101,5 +105,5 @@ jobs:
           ET_POSTGRES_TEST_USERNAME: postgres
           ET_POSTGRES_TEST_PASSWORD: ${{ secrets.ET_POSTGRES_TEST_PASSWORD }}
           ET_POSTGRES_TEST_SCHEMA: endurancetrio_hub
-          ET_POSTGRES_TEST_OUT_OF_ORDER: 'false'
+          ET_POSTGRES_TEST_OUT_OF_ORDER: 'true'
         run: ./mvnw -B -pl endurancetrio-data test -Dtest=PostgresMigrationTest

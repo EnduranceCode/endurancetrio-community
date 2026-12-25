@@ -1,4 +1,4 @@
-# EnduranceTrio Community — Agent Guide
+# EnduranceTrio — Agent Guide
 
 ## Quick start
 
