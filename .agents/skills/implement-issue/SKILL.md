@@ -224,7 +224,7 @@ Read the issue once more in full (`## Description`, `### Scope`, `### Out of sco
 `### Approach`, `### Implementation notes`, `### Testing`, `### Dependencies`,
 `## Acceptance Criteria`). Then make the changes:
 
-- Follow `AGENTS.md` for the target repository: module boundaries (`data` → `business` → `app`), service interface → `*Main`, controller `DomainAPI`/`*RestController` with `@EnduranceTrioRestController`, Swagger-order methods, entity/DB naming conventions, Flyway naming and dual H2/PostgreSQL migrations with `DATABASE.md` registration, etc.
+- Follow `AGENTS.md` for the target repository: module boundaries (`data` → `business` → `app`), service interface → `*Main`, controller `DomainAPI`/`*RestController` with `@EnduranceTrioRestController`, `@EnduranceTrioWebController` web controllers, web-layer route-order and service CRUD method ordering, DTO suffix rules, entity/DB naming conventions, Flyway naming and dual H2/PostgreSQL migrations with `DATABASE.md` registration, frontend style-guide and HTML formatting rules when touching the frontend, etc. In this repository, community-owned Flyway scripts are DDL only; tracker-domain code and migrations belong in the tracker repository.
 - Respect `### Scope` and `### Out of scope` exactly. Do not touch files outside the
   scope unless the issue requires it.
 - Respect `### Dependencies`: if a prerequisite issue is not merged yet, stop and
@@ -271,7 +271,7 @@ remains the specification.
 
 When the user asks to open or update a pull request, invoke `create-pull-request`,
 which pushes the branch (if needed) and creates or updates the pull request against
-`master` on `EnduranceCode/endurancetrio-tracker` (the `origin` remote). Never target
+`master` on `EnduranceCode/endurancetrio-community` (the `origin` remote). Never target
 the `organization` remote. Reference the issue number (`#N`) in the description. The
 full build must already have passed for this `HEAD`.
 
