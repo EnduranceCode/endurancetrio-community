@@ -26,7 +26,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.2.0</version>
+    <version>4.2.1</version>
     <relativePath/> <!-- lookup parent from repository -->
   </parent>
 
@@ -95,15 +95,11 @@
          once a Boot 4.2.x release manages Mockito 5.25.0+, which no longer
          depends on objenesis, or manages objenesis 3.6 itself. -->
     <objenesis.version>3.6</objenesis.version>
-    <!-- Override Boot's managed pgjdbc 42.7.14, which is affected by CVE-2026-134841
-         through CVE-2026-134848 (fixed in 42.7.15). Remove this property once a
-         Boot 4.2.x release manages 42.7.15 or newer. -->
-    <postgresql.version>42.7.15</postgresql.version>
+    <!-- Override Boot's managed Jackson 3.1.9, which is affected by CVE-2026-142547
+         (fixed in 3.1.10). Remove this property once a Boot 4.2.x release manages
+         3.1.10 or newer. -->
+    <jackson-bom.version>3.1.10</jackson-bom.version>
     <springdoc.version>3.2.1</springdoc.version>
-    <!-- Override Boot's managed Tomcat 11.0.27 (CVEs affect through 11.0.27;
-         11.0.28 was never released, fix is in 11.0.29). Remove this property
-         once a Boot 4.2.x release manages 11.0.29 or newer. -->
-    <tomcat.version>11.0.29</tomcat.version>
   </properties>
 
   <dependencyManagement>
