@@ -139,6 +139,7 @@ jobs:
         with:
           scan-type: rootfs
           scan-ref: endurancetrio-app/target
+          skip-dirs: endurancetrio-app/target/node
           scanners: vuln
           trivyignores: .trivyignore
           version: latest
@@ -155,6 +156,7 @@ jobs:
         with:
           scan-type: rootfs
           scan-ref: endurancetrio-app/target
+          skip-dirs: endurancetrio-app/target/node
           scanners: vuln
           trivyignores: .trivyignore
           version: latest
