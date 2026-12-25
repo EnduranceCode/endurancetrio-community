@@ -29,6 +29,10 @@ IntelliJ: `.run/TrackerApplication.run.xml` (Temurin 25, local profile).
 - CI: `.github/workflows/verify.yml` runs `./mvnw -B verify javadoc:aggregate` plus the PostgreSQL
   `migrations` job on PRs gated by `PR_VERIFY`, on `tracker-v*` tags and `workflow_dispatch`; the
   SonarQube Cloud step additionally requires `SONAR_ENABLED == 'true'`
+- `.github/workflows/dependency-submission.yml` submits the resolved Maven dependency graph for
+  same-repository PR heads (gated by `PR_VERIFY`) and every `master` push so `dependency-review` in
+  `.github/workflows/security.yml` compares resolved snapshots; `dependency-review` retries on
+  snapshot warnings because submission and review are separate workflows
 
 ## Architecture
 

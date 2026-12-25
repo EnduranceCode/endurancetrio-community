@@ -36,7 +36,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
+  build-and-test:
     if: ${{ github.event_name != 'pull_request' || vars.PR_VERIFY == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
