@@ -511,16 +511,21 @@ sudo chmod +x /opt/endurancetrio-community/run-deployment.sh
 ```
 
 The script requires `lnav`; see [Log analysis with lnav](#log-analysis-with-lnav) for
-installation instructions. It runs
-`docker compose -p endurancetrio-community -f /opt/endurancetrio-community/docker-compose.yaml up -d`
-and then follows the container logs in `lnav`. Run it from any working directory:
+installation instructions. It requires `--env` with `STG`, `PRD` or `all` (there is no default).
+It runs `docker compose -p endurancetrio-community -f /opt/endurancetrio-community/docker-compose.yaml up -d`
+for the selected environment and then follows its container logs in `lnav`. Run it from any
+working directory:
 
 ```shell
-/opt/endurancetrio-community/run-deployment.sh
+/opt/endurancetrio-community/run-deployment.sh --env STG
+/opt/endurancetrio-community/run-deployment.sh --env PRD
+/opt/endurancetrio-community/run-deployment.sh --env all
 ```
 
-After a successful deployment, logs stream in `lnav`. Press `q` to leave the log view; the
-containers keep running detached. Use `--help` to see the script options.
+`--env STG` deploys `stg-endurancetrio-community`, `--env PRD` deploys
+`prd-endurancetrio-community`, and `--env all` deploys all services. The matching container logs
+are followed in `lnav`. After a successful deployment, logs stream in `lnav`. Press `q` to leave
+the log view; the containers keep running detached. Use `--help` to see the script options.
 
 ## Reverse Proxy Setup
 
@@ -1340,9 +1345,9 @@ The following logs are available on the deployment server:
 
 | Source                 | Location on the server                                                                                                            | Notes                                                                                                              |
 |------------------------|-----------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| Application file log   | `/opt/endurancetrio-community/logs/prd/endurancetrio-community.log`                                                               | Primary historical log written by the prod/dev profiles. Rotated with `max-file-size: 5MB`, `max-history: 20`.     |
-| JVM GC log             | `/opt/endurancetrio-community/logs/prd/gc.log`                                                                                    | Written by the container entrypoint; rotated up to 5 files of 10 MB. See [JVM GC logs](#jvm-gc-logs).              |
-| Container console      | `docker logs prd-endurancetrio-community`                                                                                         | Container stdout/stderr (use `-f` to follow). Secondary live view; its format is not guaranteed to match the file. |
+| Application file log   | `/opt/endurancetrio-community/logs/{prd,stg}/endurancetrio-community.log`                                                        | Primary historical log written by the prod/dev profiles. Rotated with `max-file-size: 5MB`, `max-history: 20`.     |
+| JVM GC log             | `/opt/endurancetrio-community/logs/{prd,stg}/gc.log`                                                                             | Written by the container entrypoint; rotated up to 5 files of 10 MB. See [JVM GC logs](#jvm-gc-logs).              |
+| Container console      | `docker logs prd-endurancetrio-community` or `docker logs stg-endurancetrio-community`                                            | Container stdout/stderr (use `-f` to follow). Secondary live view; its format is not guaranteed to match the file. |
 | Apache `docs` vhost    | `${APACHE_LOG_DIR}/docs_<SECOND_LEVEL_DOMAIN_SLD>_access.log`, `${APACHE_LOG_DIR}/docs_<SECOND_LEVEL_DOMAIN_SLD>_error.log`       | Access and error logs for the `docs` subdomain (JavaDoc site).                                                     |
 | Apache main vhost      | `${APACHE_LOG_DIR}/<SECOND_LEVEL_DOMAIN_SLD>_access.log`, `${APACHE_LOG_DIR}/<SECOND_LEVEL_DOMAIN_SLD>_error.log`                 | Access and error logs for the main domain.                                                                         |
 | Apache `api` vhost     | `${APACHE_LOG_DIR}/api_<SECOND_LEVEL_DOMAIN_SLD>_access.log`, `${APACHE_LOG_DIR}/api_<SECOND_LEVEL_DOMAIN_SLD>_error.log`         | Access and error logs for the `api` subdomain.                                                                     |
@@ -1368,10 +1373,17 @@ sudo chmod +x /opt/endurancetrio-community/lnav-app-logs.sh
 
 `/opt/endurancetrio-community/lnav-app-logs.sh` starts `lnav` with the EnduranceTrio log paths,
 so the commands below do not have to be typed manually. With no arguments it opens the production
-EnduranceTrio log directory (application log, GC log and rotated files):
+(`prd`) EnduranceTrio log directory (application log, GC log and rotated files):
 
 ```shell
 /opt/endurancetrio-community/lnav-app-logs.sh
+```
+
+Use `--env stg` to read the staging environment logs instead. `--env` accepts `stg` or `prd`, and
+the default is `prd`:
+
+```shell
+/opt/endurancetrio-community/lnav-app-logs.sh --env stg
 ```
 
 To also include the six Apache vhost logs for a domain, pass `--apache` with the
@@ -1379,6 +1391,7 @@ To also include the six Apache vhost logs for a domain, pass `--apache` with the
 
 ```shell
 /opt/endurancetrio-community/lnav-app-logs.sh --apache <SECOND_LEVEL_DOMAIN_SLD>
+/opt/endurancetrio-community/lnav-app-logs.sh --env stg --apache <SECOND_LEVEL_DOMAIN_SLD>
 ```
 
 If the Apache logs are not readable, the script exits with a hint to rerun it with `sudo` (or as a
@@ -1386,17 +1399,21 @@ user in the `adm` group):
 
 ```shell
 sudo /opt/endurancetrio-community/lnav-app-logs.sh --apache <SECOND_LEVEL_DOMAIN_SLD>
+sudo /opt/endurancetrio-community/lnav-app-logs.sh --env stg --apache <SECOND_LEVEL_DOMAIN_SLD>
 ```
 
-To follow the Docker console logs instead of opening log files, use `--console` (runs
-`docker logs -f prd-endurancetrio-community | lnav`):
+To follow the Docker console logs instead of opening log files, use `--console`. It runs
+`docker logs -f prd-endurancetrio-community | lnav` by default, or
+`docker logs -f stg-endurancetrio-community | lnav` with `--env stg`:
 
 ```shell
 /opt/endurancetrio-community/lnav-app-logs.sh --console
+/opt/endurancetrio-community/lnav-app-logs.sh --env stg --console
 ```
 
 Use `--help` to see all options and the optional environment overrides (`APP_LOG_DIR`,
-`APACHE_LOG_DIR` and `APP_CONTAINER`).
+`APACHE_LOG_DIR` and `APP_CONTAINER`). `APP_LOG_DIR` and `APP_CONTAINER` default to the paths and
+container for the selected `--env` environment.
 
 #### Open and follow logs
 

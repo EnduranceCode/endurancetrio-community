@@ -21,46 +21,67 @@
 
 set -euo pipefail
 
-APP_LOG_DIR="${APP_LOG_DIR:-/opt/endurancetrio-community/logs/prd}"
 APACHE_LOG_DIR="${APACHE_LOG_DIR:-/var/log/apache2}"
-APP_CONTAINER="${APP_CONTAINER:-prd-endurancetrio-community}"
 
+APP_ENV="prd"
 APACHE_DOMAIN=""
 CONSOLE_MODE=false
 
 print_usage() {
     cat <<EOF
-Usage: $0 [--apache <SECOND_LEVEL_DOMAIN_SLD>] [--console]
+Usage: $0 [--env <stg|prd>] [--apache <SECOND_LEVEL_DOMAIN_SLD>] [--console]
 
-Starts lnav for the application logs. By default, opens the application log
-directory (application log, GC log and rotated files).
+Starts lnav for the application logs. By default, opens the production (prd)
+application log directory (application log, GC log and rotated files).
 
 Options:
+  --env <stg|prd>
+      Select the environment whose logs are read (default: prd).
   --apache <SECOND_LEVEL_DOMAIN_SLD>
       Also open the Apache access and error logs for the main, api and openapi
       vhosts. Rerun with sudo (or as a user in the adm group) if the Apache logs
       are not readable.
   --console
       Follow the Docker container console logs
-      (docker logs -f $APP_CONTAINER | lnav) instead of opening log files.
+      (docker logs -f <container> | lnav) instead of opening log files.
   -h, --help
       Show this help message and exit.
 
 Environment variables:
-  APP_LOG_DIR        Application log directory (default: /opt/endurancetrio-community/logs/prd)
+  APP_LOG_DIR        Application log directory (default: /opt/endurancetrio-community/logs/<env>)
   APACHE_LOG_DIR     Apache log directory (default: /var/log/apache2)
-  APP_CONTAINER      Container name for --console (default: prd-endurancetrio-community)
+  APP_CONTAINER      Container name for --console (default: <env>-endurancetrio-community)
 
 Examples:
   $0
+  $0 --env stg
   $0 --apache example
   sudo $0 --apache example
   $0 --console
+  $0 --env stg --console
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --env)
+            if [[ $# -lt 2 || -z "${2:-}" || "$2" == --* ]]; then
+                echo "Error: --env requires a value (stg or prd)." >&2
+                print_usage >&2
+                exit 2
+            fi
+            case "$2" in
+                stg|prd)
+                    APP_ENV="$2"
+                    ;;
+                *)
+                    echo "Error: invalid environment: $2 (expected stg or prd)." >&2
+                    print_usage >&2
+                    exit 2
+                    ;;
+            esac
+            shift 2
+            ;;
         --apache)
             if [[ $# -lt 2 || -z "${2:-}" || "$2" == --* ]]; then
                 echo "Error: --apache requires a domain value." >&2
@@ -85,6 +106,9 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+APP_LOG_DIR="${APP_LOG_DIR:-/opt/endurancetrio-community/logs/$APP_ENV}"
+APP_CONTAINER="${APP_CONTAINER:-${APP_ENV}-endurancetrio-community}"
 
 if [[ "$CONSOLE_MODE" == "true" && -n "$APACHE_DOMAIN" ]]; then
     echo "Error: --console cannot be combined with --apache." >&2
