@@ -18,6 +18,7 @@ an overview of the project, see the [main README.md](../README.md).
 11. [Updating Webpack Dependencies](#updating-webpack-dependencies)
 12. [Building Custom Images with Workflow Dispatch](#building-custom-images-with-workflow-dispatch)
 13. [SonarQube Cloud Configuration](#sonarqube-cloud-configuration)
+14. [Security Scanning](#security-scanning)
 
 ## Technology Stack
 
@@ -1310,9 +1311,9 @@ logging:
 
 spring:
   datasource:
-    password: test
-    url: jdbc:h2:mem:endurancetrio_tracker;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;COLLATION=und
-    username: sa
+    url: jdbc:h2:mem:dev_endurancetrio_community;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;COLLATION=und
+    username: user
+    password: password
 ```
 
 > `username` appears before the alphabetically-earlier `password` because they form a credentials
@@ -1762,7 +1763,7 @@ activate it with `@ActiveProfiles("test")`: `EnduranceTrioApplicationTest` and
 spring:
   datasource:
     driver-class-name: org.h2.Driver
-    url: jdbc:h2:mem:endurancetrio_tracker;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;COLLATION=und
+    url: jdbc:h2:mem:dev_endurancetrio_community;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;COLLATION=und
     username: user
     password: password
   flyway:
@@ -1772,7 +1773,7 @@ spring:
     locations:
       - classpath:db/migration/ddl/h2
       - classpath:db/migration/dml/h2
-    schemas: endurancetrio_tracker
+    schemas: endurancetrio_hub
 ```
 
 > The `COLLATION=und` setting mirrors the PostgreSQL database collation (ICU root
@@ -1789,6 +1790,52 @@ Flyway migration scripts are **duplicated** for H2 alongside PostgreSQL:
 
 When adding a new migration, the H2 variant must be added in the same version as the PostgreSQL
 variant. The `application-test.yaml` configures Flyway to use these H2 scripts.
+
+### PostgreSQL migration verification
+
+The `.github/workflows/verify.yml` workflow verifies the codebase on three triggers:
+
+- `pull_request` to `master`
+- `push` of tags matching `community-v*`
+- `workflow_dispatch` (manual run)
+
+It runs two jobs:
+
+- `verify` — executes `./mvnw -B verify javadoc:aggregate` and then `npm run format:check`
+  from `endurancetrio-app/src/main/resources/webpack/` using the Node/npm installed by
+  `frontend-maven-plugin` in `endurancetrio-app/target/node` (no `actions/setup-node` or
+  second `npm ci`)
+- `migrations` — runs `PostgresMigrationTest` against a PostgreSQL service container
+
+Both jobs are gated at job level by the `PR_VERIFY` repository configuration variable on pull
+request runs: when `vars.PR_VERIFY == 'true'` the jobs run; when the variable is unset or has any
+other value, both PR jobs are skipped. Tag pushes and manual dispatches always run both jobs,
+regardless of `PR_VERIFY`.
+
+To set the variable in the EnduranceTrio repository settings,
+go to **Settings > Secrets and variables > Actions > Variables** and create (or update) a repository
+variable named `PR_VERIFY` with the value `true`.
+
+The `migrations` job also requires a repository Actions secret named `ET_POSTGRES_TEST_PASSWORD`.
+Set it in **Settings > Secrets and variables > Actions > Secrets** to the password used by the
+ephemeral PostgreSQL service container (for example, `postgres`). The workflow passes this secret to
+both the service container and the test environment so credentials are not hard-coded in the
+workflow file.
+
+To run the PostgreSQL migration test locally, start a PostgreSQL instance and execute the test with
+all five environment variables set:
+
+```shell
+ET_POSTGRES_TEST_URL=jdbc:postgresql://localhost:5432/endurancetrio_test \
+  ET_POSTGRES_TEST_USERNAME=postgres \
+  ET_POSTGRES_TEST_PASSWORD=postgres \
+  ET_POSTGRES_TEST_SCHEMA=endurancetrio_hub \
+  ET_POSTGRES_TEST_OUT_OF_ORDER=true \
+  ./mvnw -B -pl endurancetrio-data test -Dtest=PostgresMigrationTest
+```
+
+When any of the required `ET_POSTGRES_TEST_*` variables is missing or blank, the test is skipped so
+the default local build remains H2-only.
 
 ### Test Data
 
@@ -1878,7 +1925,7 @@ class AppSecurityConfigWebMvcTest {
 ## Programmatic Version Management
 
 Community releases are versioned independently of any integrated repositories (such as the
-[`endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker) repository).
+[`endurancetrio-community`](https://github.com/EnduranceCode/endurancetrio-community) repository).
 Merging integrated repositories into Community does not automatically warrant a Community version
 bump. The version is only incremented when the impact of changes (integrations, Community-specific
 features, fixes) justifies a new release.
@@ -2012,14 +2059,14 @@ git push origin community-vX.Y.Z
 Code and release tags are pushed to `origin` (`EnduranceCode/endurancetrio-community`). GitHub
 releases, their bodies and the published Docker images come from the organization repository
 `endurancetrio/endurancetrio-community` (remote `organization`); see
-[AGENTS.md](../AGENTS.md#tracker-release-topology-dual-repo) for the dual-repo topology.
+[AGENTS.md](../AGENTS.md#community-release-topology-dual-repo) for the dual-repo topology.
 
 The `organization` remote is publish-only: code flows from `origin` to `organization`, never
 the other way. Do not pull, fetch or merge from it — plain `git pull` uses `origin/master`.
 
 Release notes are archived in [`docs/release-notes/`](release-notes) as `vX.Y.Z.md`. Each file is
 the verbatim body of the GitHub release published on the organization repository, which is the
-source of truth. See [[Repository and Release Topology](#repository-and-release-topology).
+source of truth. See [Repository and Release Topology](#repository-and-release-topology).
 
 ## Updating Webpack Dependencies
 
@@ -2287,37 +2334,81 @@ The **EnduranceTrio** project uses [SonarQube Cloud](https://sonarcloud.io/) for
 inspection. The repository is linked to SonarQube Cloud via the GitHub App integration, which
 automatically decorates pull requests with analysis results.
 
-Two analysis methods are available, configured by separate files:
+The project uses **CI-based analysis** through the `verify` job in
+[`.github/workflows/verify.yml`](../.github/workflows/verify.yml). **Automatic Analysis is
+disabled** in SonarQube Cloud because both analysis methods conflict; if it is re-enabled, CI
+analyses fail.
 
-| Method                      | Config file                | Used by                                                             |
-|-----------------------------|----------------------------|---------------------------------------------------------------------|
-| **Automatic Analysis**      | `.sonarcloud.properties`   | SonarCloud's built-in scanner (push/PR on default branch)           |
-| **CLI / CI-based analysis** | `sonar-project.properties` | `mvn verify sonar:sonar` locally, or future GitHub Actions workflow |
+### Workflow Triggers and `PR_VERIFY`
 
-Both files are kept aligned and should always define the same exclusions.
+The SonarQube Cloud analysis runs as part of the existing verification workflow, which keeps its
+existing triggers:
+
+- `pull_request` to `master`
+- `push` of `community-v*` tags
+- manual `workflow_dispatch`
+
+The `verify` job is gated by the `PR_VERIFY` repository variable and is skipped on pull requests
+unless `vars.PR_VERIFY == 'true'`. Tag pushes and manual dispatches run regardless of `PR_VERIFY`.
+The job also runs the frontend `npm run format:check` after the build. For SonarQube Cloud it
+runs two Maven steps. First, `./mvnw -B verify javadoc:aggregate` builds, tests and generates the
+JaCoCo reports without any SonarQube credential. Second, `./mvnw -B sonar:sonar` runs the analysis,
+reusing the `target/` output of the first step in the same workspace. `SONAR_TOKEN` is
+exposed only to the second step, so the test JVMs never receive it. The job uses the same Temurin
+Java 25 setup and SHA-pinned `actions/checkout` / `actions/setup-java` actions as the verification
+workflow, with `fetch-depth: 0` for SCM metadata and `persist-credentials: false` so the checkout
+does not keep `GITHUB_TOKEN` in `.git/config`.
+
+Pull requests from forks do not receive repository secrets, so the analysis step is skipped for
+them through its `if` condition: the fork build and tests still run, and only the analysis is
+skipped.
+
+The `Analyze with SonarQube Cloud` step is additionally gated by the `SONAR_ENABLED` **repository
+variable**: it runs only when `vars.SONAR_ENABLED == 'true'` and the event is not a fork pull
+request. When `SONAR_ENABLED` is unset or `'false'`, the step is skipped while the `verify` job
+still builds, tests and generates Javadoc. `PR_VERIFY` is unchanged and continues to control only
+whether the `verify` and `migrations` jobs run on pull requests.
+
+Behaviour change from Automatic Analysis: Automatic Analysis analysed every pull request, whereas CI
+analysis runs only on pull requests when `PR_VERIFY` is `'true'`. Pull requests opened while the
+variable is unset or `'false'` receive no SonarQube Cloud analysis or decoration.
+
+On `community-v*` tag pushes the scanner logs a warning that the Git reference is a tag rather than
+a branch and does not configure a branch or pull request automatically; the analysis is attributed
+to the project's default branch (`master`).
 
 ### Repository Configuration
 
 The following configuration is in place for the project:
 
-1. **`pom.xml`** — the `<sonar.organization>` property is set in the root POM to identify the
-   SonarQube Cloud organization (`endurancecode`). This property is required by the
-   sonar-maven-plugin for CLI/CI analysis.
-2. **`.sonarcloud.properties`** — defines exclusions for **Automatic Analysis**:
-   - `sonar.exclusions` — excludes SQL migration scripts from analysis
-   - `sonar.cpd.exclusions` — excludes SQL migration scripts from duplication detection
-3. **`sonar-project.properties`** — defines the project key, host URL, and all exclusions for
-   **CLI/CI analysis**:
-   - `sonar.exclusions` — excludes SQL migration scripts from analysis
-   - `sonar.cpd.exclusions` — excludes SQL migration scripts from duplication detection
-   - `sonar.coverage.exclusions` — excludes boilerplate code (`**/model/entity/**`,
-     `**/model/enumerator/**`, `**/config/**`) from coverage metrics
-   - `sonar.coverage.jacoco.xmlReportPaths` — path to the JaCoCo XML report
+1. **`pom.xml`** — the root POM defines the SonarQube Cloud analysis properties and pins the
+   SonarScanner for Maven plugin version (`sonar-maven-plugin.version`):
+    - `sonar.organization` — the SonarQube Cloud organization (`endurancecode`)
+    - `sonar.projectKey` — `endurancecode_endurancetrio-community`
+    - `sonar.exclusions` — excludes SQL migration scripts from analysis
+    - `sonar.cpd.exclusions` — excludes SQL migration scripts from duplication detection
+    - `sonar.coverage.exclusions` — excludes boilerplate code (`**/model/entity/**`,
+      `**/model/enumerator/**`, `**/config/**`) and CI helper scripts (`.github/**`) from
+      coverage metrics
+
+   The SonarScanner for Maven reads its configuration from `pom.xml` and command-line `-D`
+   arguments, not from `sonar-project.properties`. Coverage reports are generated by JaCoCo during
+   `verify` and picked up automatically from each module's `target/site/jacoco/jacoco.xml` location.
+
+2. **GitHub Actions secret `SONAR_TOKEN`** — a SonarQube Cloud user token with the **Analyze
+   Projects** permission, stored in the repository secrets for the workflow.
+3. **`.sonarcloud.properties`** — configuration for SonarQube Cloud Automatic Analysis only; it is
+   not used by the CI workflow while Automatic Analysis remains disabled.
+4. **GitHub Actions repository variable `SONAR_ENABLED`** — set to `'true'` in repositories where
+   CI-based SonarQube Cloud analysis should run. When unset, the `Analyze with SonarQube Cloud` step
+   in [`.github/workflows/verify.yml`](../.github/workflows/verify.yml) is skipped and the `verify`
+   job still builds, tests and generates Javadoc. This must be a **repository variable** (Settings →
+   Secrets and variables → Actions → Variables).
 
 ### Manual Analysis (CLI)
 
-A manual analysis can be triggered from the command line. Since it uses the same sonar-maven-plugin
-as the GitHub Actions workflow, it conflicts with Automatic Analysis.
+Manual analysis uses the same `sonar-maven-plugin` and `pom.xml` configuration as the workflow and
+requires Automatic Analysis to remain disabled.
 
 1. Generate a SonarQube Cloud token at **[Account → Security](https://sonarcloud.io/account/security)**
    with the **Analyze Projects** permission.
@@ -2327,24 +2418,111 @@ as the GitHub Actions workflow, it conflicts with Automatic Analysis.
    export SONAR_TOKEN=your_sonarcloud_token
    ```
 
-3. **Disable Automatic Analysis** in the SonarQube Cloud project settings
+3. Confirm that **Automatic Analysis** is disabled in the SonarQube Cloud project settings
    (**Project Settings → Administration → Analysis Method → "Other CI"**). If Automatic Analysis is
    enabled, the scanner will fail with a conflict error.
 
 4. Run the analysis from the repository root:
 
    ```shell
-   ./mvnw verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=endurancecode_endurancetrio-community
+   ./mvnw verify sonar:sonar
    ```
 
    This will:
-   - Build the project and run all tests (generating the JaCoCo coverage report)
-   - Execute the SonarScanner, which reads `sonar-project.properties` from the repository root
-   - Send the analysis results (including coverage) to SonarQube Cloud
-   - Apply all configured exclusions (CPD, analysis, and coverage)
+    - Build the project and run all tests (generating the JaCoCo coverage reports)
+    - Execute the SonarScanner using the properties defined in `pom.xml`
+    - Send the analysis results (including coverage) to SonarQube Cloud
+    - Apply all configured exclusions (CPD, analysis, and coverage)
 
-5. After the manual analysis completes, **re-enable Automatic Analysis** from the same settings page
-   if you want to resume automatic scans on push.
+Do not re-enable Automatic Analysis after the manual run while the CI workflow is active.
 
 Results are available in the
 [SonarQube Cloud dashboard](https://sonarcloud.io/project/overview?id=endurancecode_endurancetrio-community).
+
+## Security Scanning
+
+The **EnduranceTrio** repository uses a free security scanning stack coordinated by
+[`.github/workflows/security.yml`](../.github/workflows/security.yml). SonarQube Cloud analysis is
+handled by the `verify` job in [`.github/workflows/verify.yml`](../.github/workflows/verify.yml);
+the security tools upload SARIF results to GitHub code scanning only.
+
+### Workflow Triggers and `PR_VERIFY`
+
+The `Security` workflow runs on:
+
+- `pull_request` to `master`
+- `push` of `community-v*` tags
+- a weekly schedule at Saturday 03:00 UTC (`cron: '0 3 * * 6'`)
+- manual `workflow_dispatch`
+
+Jobs that run on pull requests (`codeql`, `dependency-review` and `trivy`) are gated by the
+`PR_VERIFY` repository variable and are skipped unless `vars.PR_VERIFY == 'true'`. Tag pushes, the
+scheduled run and manual dispatches run their applicable jobs regardless of `PR_VERIFY`.
+
+### Jobs and Tools
+
+| Job                 | Trigger                                   | Tool and purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+|---------------------|-------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `codeql`            | Every event (PR gated by `PR_VERIFY`)     | GitHub CodeQL Java/Kotlin static analysis with a manual Maven build; uploads SARIF to GitHub code scanning without failing on findings.                                                                                                                                                                                                                                                                                                                                                                 |
+| `dependency-review` | Pull requests only (gated by `PR_VERIFY`) | GitHub Dependency Review; fails when a pull request introduces a `HIGH` or `CRITICAL` vulnerable dependency.                                                                                                                                                                                                                                                                                                                                                                                            |
+| `trivy`             | Every event (PR gated by `PR_VERIFY`)     | Trivy filesystem and configuration scan (`vuln,misconfig,secret`) on every event (`trivy-fs` SARIF category); builds and scans the Docker image with Trivy (`trivy-image` SARIF category) on `community-v*` tags and `workflow_dispatch` only. Trivy fails on `HIGH`/`CRITICAL` findings. The job runs `./mvnw -DskipTests -Djacoco.skip=true install` first so Trivy resolves Java dependencies from the local Maven cache instead of Maven Central, avoiding HTTP 429 rate limits on shared runner IPs. |
+
+Every third-party action is pinned to a full 40-character commit SHA with a version comment.
+
+### Reading Trivy Results
+
+The Trivy steps scan with SARIF output, so the raw job log only shows the exit code. To find why a
+`trivy` job failed:
+
+- **Job summary** — open the run's **Summary** page. The `Summarize Trivy filesystem findings`
+  (and, on tags and dispatches, `Summarize Trivy Docker image findings`) step lists every
+  `HIGH`/`CRITICAL` finding with its severity, rule ID, file and line. The same table is printed to
+  the job log by `.github/scripts/trivy-summary.py`.
+- **Code scanning** — the **Security** tab filtered by tool `Trivy` shows the same alerts, split by
+  the `trivy-fs` and `trivy-image` categories.
+
+Both Trivy steps set `severity: HIGH,CRITICAL` together with `limit-severities-for-sarif: true`, so
+only `HIGH` and `CRITICAL` findings appear in the SARIF report and fail the job; lower-severity
+findings are not reported.
+
+Both Trivy steps use `version: latest` through the `version` input of `trivy-action`, so they install
+the newest Trivy release on each run. The vulnerability database is always downloaded fresh, so
+results stay current either way. A new Trivy release can add rules that fail the gate on
+unchanged code; the weekly scheduled run surfaces such changes before they block a pull request.
+To pin again for reproducibility, set `version` to a release tag such as `v0.77.0`.
+
+Trivy resolves Java dependencies from the local `~/.m2` cache. When the cache is missing a POM,
+Trivy downloads it from Maven Central and can fail with HTTP 429 on shared CI IPs, before producing
+a SARIF report; the filesystem SARIF upload is skipped when no report exists, and the job summary
+states that no report was produced.
+
+### Accepted Trivy Findings
+
+[`.trivyignore`](../.trivyignore) at the repository root lists the accepted findings the `trivy`
+filesystem scan must not fail on. Each entry is documented in the file with its justification.
+Currently it accepts `AVD-DS-0002` (the image runs as root): the entrypoint starts as root to map
+PUID/PGID and then drops privileges to `APP_USER` with `su-exec`, so a `USER` directive would break
+that mapping. Add an entry only with a documented justification.
+
+### Dependabot
+
+Dependabot vulnerability alerts are enabled in the repository settings so vulnerable dependencies
+raise alerts without Dependabot-authored pull requests. Dependabot security updates remain
+disabled, and there is no `.github/dependabot.yml`; pull request dependency risk is covered by
+Dependency Review instead.
+
+### Local Scans
+
+Run the filesystem and configuration scan locally from the repository root:
+
+```shell
+trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed .
+```
+
+Build the image and scan it for image vulnerabilities:
+
+```shell
+./mvnw -B package -DskipTests
+docker build -t endurancetrio-community:local .
+trivy image --severity HIGH,CRITICAL --ignore-unfixed endurancetrio-community:local
+```

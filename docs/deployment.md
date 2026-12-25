@@ -97,13 +97,6 @@ Key design points:
   [here](https://github.com/EnduranceCode/server-setup-guide/blob/master/02-01-apache-server-installation.md)
 - A registered domain with DNS records pointing to the server's IP address for each subdomain
 
-The [optional cron-based metrics collection](#optional-cron-based-metrics-collection) requires
-[`jq`](https://jqlang.org/) to be installed. It can be installed with the following command:
-
-```shell
-sudo apt install jq
-```
-
 ### On the development machine
 
 - [Maven](https://maven.apache.org/) or the Maven Wrapper (`./mvnw`) for building the JavaDoc site
@@ -506,6 +499,34 @@ To bring it back:
 docker compose -p endurancetrio-community up -d stg-endurancetrio-community
 ```
 
+### Helper script
+
+To copy the deployment helper script from the GitHub repository to the deployment server, execute
+the following commands on the server:
+
+```shell
+sudo wget -O /opt/endurancetrio-community/run-deployment.sh \
+  https://raw.githubusercontent.com/EnduranceCode/endurancetrio-community/refs/heads/master/docker/deployment/run-deployment.sh
+sudo chmod +x /opt/endurancetrio-community/run-deployment.sh
+```
+
+The script requires `lnav`; see [Log analysis with lnav](#log-analysis-with-lnav) for
+installation instructions. It requires `--env` with `STG`, `PRD` or `all` (there is no default).
+It runs `docker compose -p endurancetrio-community -f /opt/endurancetrio-community/docker-compose.yaml up -d`
+for the selected environment and then follows its container logs in `lnav`. Run it from any
+working directory:
+
+```shell
+/opt/endurancetrio-community/run-deployment.sh --env STG
+/opt/endurancetrio-community/run-deployment.sh --env PRD
+/opt/endurancetrio-community/run-deployment.sh --env all
+```
+
+`--env STG` deploys `stg-endurancetrio-community`, `--env PRD` deploys
+`prd-endurancetrio-community`, and `--env all` deploys all services. The matching container logs
+are followed in `lnav`. After a successful deployment, logs stream in `lnav`. Press `q` to leave
+the log view; the containers keep running detached. Use `--help` to see the script options.
+
 ## Reverse Proxy Setup
 
 ### Enable Apache modules
@@ -542,9 +563,9 @@ the following redirects:
 | `stg.{SECOND_LEVEL_DOMAIN_SLD}.{TOP_LEVEL_DOMAIN_TLD}`     | `localhost:<STG_ENDURANCETRIO_EXT_PORT>/`                      | Staging environment        |
 
 The template also applies security response headers on every virtual host
-(`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`) and sets the `X-Robots-Tag`
-header (`index, follow` for the main domain and `noindex, nofollow` for the `api` and `openapi`
-subdomains).
+(`X-Content-Type-Options: nosniff`, `Content-Security-Policy: frame-ancestors 'self'`) and sets
+the `X-Robots-Tag` header (`index, follow` for the main domain and `noindex, nofollow` for the
+`api` and `openapi` subdomains).
 
 ### Configure Apache virtual hosts
 
@@ -1274,7 +1295,8 @@ GC logging is enabled by default in the entrypoint script. Logs are written to:
 - Staging: `/opt/endurancetrio-community/logs/stg/gc.log`
 - Production: `/opt/endurancetrio-community/logs/prd/gc.log`
 
-Each file is rotated: up to 5 files of 10 MB each.
+The file is rotated automatically: up to 5 files of 10 MB each. Use these logs to investigate
+GC pauses and memory pressure. For overall system CPU and memory usage, use `htop`.
 
 ### Real-time monitoring with htop
 
@@ -1299,3 +1321,197 @@ is not available. Use the root page for simple liveness checks instead:
 ```
 
 Repeat for the staging port with a different output file.
+
+### Log analysis with lnav
+
+[lnav](https://lnav.org/) (The Logfile Navigator) is a terminal log viewer. It opens multiple files
+and merges them into a single chronological view, follows files as they grow, searches and filters
+across the loaded logs, and navigates by timestamp. On an Ubuntu/Debian server, install it with:
+
+```shell
+sudo apt update
+sudo apt install lnav
+```
+
+Confirm the installation with:
+
+```shell
+lnav --version
+```
+
+#### Log sources
+
+The following logs are available on the deployment server:
+
+| Source                 | Location on the server                                                                                                            | Notes                                                                                                              |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| Application file log   | `/opt/endurancetrio-community/logs/{prd,stg}/endurancetrio-community.log`                                                        | Primary historical log written by the prod/dev profiles. Rotated with `max-file-size: 5MB`, `max-history: 20`.     |
+| JVM GC log             | `/opt/endurancetrio-community/logs/{prd,stg}/gc.log`                                                                             | Written by the container entrypoint; rotated up to 5 files of 10 MB. See [JVM GC logs](#jvm-gc-logs).              |
+| Container console      | `docker logs prd-endurancetrio-community` or `docker logs stg-endurancetrio-community`                                            | Container stdout/stderr (use `-f` to follow). Secondary live view; its format is not guaranteed to match the file. |
+| Apache `docs` vhost    | `${APACHE_LOG_DIR}/docs_<SECOND_LEVEL_DOMAIN_SLD>_access.log`, `${APACHE_LOG_DIR}/docs_<SECOND_LEVEL_DOMAIN_SLD>_error.log`       | Access and error logs for the `docs` subdomain (JavaDoc site).                                                     |
+| Apache main vhost      | `${APACHE_LOG_DIR}/<SECOND_LEVEL_DOMAIN_SLD>_access.log`, `${APACHE_LOG_DIR}/<SECOND_LEVEL_DOMAIN_SLD>_error.log`                 | Access and error logs for the main domain.                                                                         |
+| Apache `api` vhost     | `${APACHE_LOG_DIR}/api_<SECOND_LEVEL_DOMAIN_SLD>_access.log`, `${APACHE_LOG_DIR}/api_<SECOND_LEVEL_DOMAIN_SLD>_error.log`         | Access and error logs for the `api` subdomain.                                                                     |
+| Apache `openapi` vhost | `${APACHE_LOG_DIR}/openapi_<SECOND_LEVEL_DOMAIN_SLD>_access.log`, `${APACHE_LOG_DIR}/openapi_<SECOND_LEVEL_DOMAIN_SLD>_error.log` | Access and error logs for the `openapi` subdomain.                                                                 |
+| Apache `stg` vhost     | `${APACHE_LOG_DIR}/stg_<SECOND_LEVEL_DOMAIN_SLD>_access.log`, `${APACHE_LOG_DIR}/stg_<SECOND_LEVEL_DOMAIN_SLD>_error.log`         | Access and error logs for the `stg` subdomain (staging).                                                           |
+
+On Ubuntu/Debian, `${APACHE_LOG_DIR}` defaults to `/var/log/apache2`, and
+`<SECOND_LEVEL_DOMAIN_SLD>` is the second-level domain configured in
+[the vhost template](../apache/vhost-template.conf) (for example, `example` for `example.com`).
+The Apache log filenames are the ones defined by that template. The `www` vhost only redirects to
+the main domain and writes no logs of its own.
+
+#### Helper script
+
+To copy the helper script from the GitHub repository to the deployment server, execute the
+following commands on the server:
+
+```shell
+sudo wget -O /opt/endurancetrio-community/lnav-app-logs.sh \
+  https://raw.githubusercontent.com/EnduranceCode/endurancetrio-community/refs/heads/master/docker/deployment/lnav-app-logs.sh
+sudo chmod +x /opt/endurancetrio-community/lnav-app-logs.sh
+```
+
+`/opt/endurancetrio-community/lnav-app-logs.sh` starts `lnav` with the EnduranceTrio log paths,
+so the commands below do not have to be typed manually. With no arguments it opens the production
+(`prd`) EnduranceTrio log directory (application log, GC log and rotated files):
+
+```shell
+/opt/endurancetrio-community/lnav-app-logs.sh
+```
+
+Use `--env stg` to read the staging environment logs instead. `--env` accepts `stg` or `prd`, and
+the default is `prd`:
+
+```shell
+/opt/endurancetrio-community/lnav-app-logs.sh --env stg
+```
+
+To also include the six Apache vhost logs for a domain, pass `--apache` with the
+`<SECOND_LEVEL_DOMAIN_SLD>` value:
+
+```shell
+/opt/endurancetrio-community/lnav-app-logs.sh --apache <SECOND_LEVEL_DOMAIN_SLD>
+/opt/endurancetrio-community/lnav-app-logs.sh --env stg --apache <SECOND_LEVEL_DOMAIN_SLD>
+```
+
+If the Apache logs are not readable, the script exits with a hint to rerun it with `sudo` (or as a
+user in the `adm` group):
+
+```shell
+sudo /opt/endurancetrio-community/lnav-app-logs.sh --apache <SECOND_LEVEL_DOMAIN_SLD>
+sudo /opt/endurancetrio-community/lnav-app-logs.sh --env stg --apache <SECOND_LEVEL_DOMAIN_SLD>
+```
+
+To follow the Docker console logs instead of opening log files, use `--console`. It runs
+`docker logs -f prd-endurancetrio-community | lnav` by default, or
+`docker logs -f stg-endurancetrio-community | lnav` with `--env stg`:
+
+```shell
+/opt/endurancetrio-community/lnav-app-logs.sh --console
+/opt/endurancetrio-community/lnav-app-logs.sh --env stg --console
+```
+
+Use `--help` to see all options and the optional environment overrides (`APP_LOG_DIR`,
+`APACHE_LOG_DIR` and `APP_CONTAINER`). `APP_LOG_DIR` and `APP_CONTAINER` default to the paths and
+container for the selected `--env` environment.
+
+#### Open and follow logs
+
+`lnav` is an ordinary log reader and does not require root privileges. Run it as a user that can
+read the target files. The application and GC logs live in the mounted `logs` directory owned by
+the container's `PUID`/`PGID` mapping and are normally readable by regular users; if the server
+uses stricter permissions, grant read access or run `lnav` with `sudo`. The Apache logs under
+`/var/log/apache2` are usually readable only by `root` and the `adm` group, so opening them
+typically requires `sudo` or membership in `adm`.
+
+Open the application file log, which is the primary source for historical troubleshooting:
+
+```shell
+lnav /opt/endurancetrio-community/logs/prd/endurancetrio-community.log
+```
+
+Open several logs together — for example the application log and all Apache vhost logs — to view
+them merged into one time-ordered timeline (prefix with `sudo` if your user cannot read the Apache
+logs):
+
+```shell
+sudo lnav \
+  /opt/endurancetrio-community/logs/prd/endurancetrio-community.log \
+  /var/log/apache2/<SECOND_LEVEL_DOMAIN_SLD>_access.log \
+  /var/log/apache2/<SECOND_LEVEL_DOMAIN_SLD>_error.log \
+  /var/log/apache2/api_<SECOND_LEVEL_DOMAIN_SLD>_access.log \
+  /var/log/apache2/api_<SECOND_LEVEL_DOMAIN_SLD>_error.log \
+  /var/log/apache2/openapi_<SECOND_LEVEL_DOMAIN_SLD>_access.log \
+  /var/log/apache2/openapi_<SECOND_LEVEL_DOMAIN_SLD>_error.log
+```
+
+Use `:open <path>` inside lnav to add more files to the current session without restarting it.
+
+lnav tails files by default and follows renames and new files found through directories and glob
+patterns, so it keeps up with the active log as Logback rotates it. To include rotated application
+logs, pass the quoted glob (or the logs directory):
+
+```shell
+lnav '/opt/endurancetrio-community/logs/prd/endurancetrio-community*'
+```
+
+To include the GC log in the same session, open the directory or list both paths:
+
+```shell
+lnav /opt/endurancetrio-community/logs/prd/
+```
+
+Press `=` to pause or resume incoming updates while following live logs.
+
+#### Docker console logs
+
+To inspect the container console output, pipe `docker logs` into lnav. Treat this as a secondary,
+live console workflow: do not assume that the console output matches the application file log.
+Access to `docker logs` depends on the Docker daemon permissions (typically membership in the
+`docker` group or `sudo`).
+
+```shell
+docker logs prd-endurancetrio-community | lnav
+```
+
+Pipe `docker logs -f` to follow the console output as it is produced:
+
+```shell
+docker logs -f prd-endurancetrio-community | lnav
+```
+
+Piped content is captured as text, so lnav can still search and filter it even if it cannot detect
+a structured log format.
+
+#### Filtering, searching and navigating
+
+The following lnav shortcuts and commands are useful with the EnduranceTrio and Apache logs. Press `:` to
+open the command prompt and `?` to open the built-in help.
+
+| Action                           | Key or command                                                       |
+|----------------------------------|----------------------------------------------------------------------|
+| Open built-in help               | `?`                                                                  |
+| Search with a regular expression | `/`, then `n` / `N` for next/previous hit                            |
+| Jump to next/previous error      | `e` / `E`                                                            |
+| Jump to next/previous warning    | `w` / `W`                                                            |
+| Show only matching lines         | `:filter-in <regex>`                                                 |
+| Hide matching lines              | `:filter-out <regex>`                                                |
+| Hide messages below a log level  | `:set-min-log-level warning` (or `error`)                            |
+| Limit to a time window           | `:hide-lines-before <timestamp>` and `:hide-lines-after <timestamp>` |
+| Jump to a time, line or percent  | `:goto <timestamp\|line#\|N%>`                                       |
+| Move forward/backward 24 hours   | `d` / `D`                                                            |
+| Next/previous file in view       | `f` / `F`                                                            |
+| Add another file to the session  | `:open <path>`                                                       |
+| Quit                             | `q` or `:quit`                                                       |
+
+> **Log pattern note**
+>
+> The EnduranceTrio app uses the Spring Boot default Logback pattern (ISO-8601 timestamp
+> `yyyy-MM-dd'T'HH:mm:ss.SSSXXX` with milliseconds and timezone offset, level, PID, thread,
+> logger, and message). Console and file output use the same structure (console is colorized;
+> file output is plain), which makes the logs suitable for `lnav` structural parsing and time
+> navigation. No custom lnav format file is shipped or installed by this repository, and no
+> application or Apache logging configuration change is required to use lnav.
+
+For further reference, see the [lnav documentation](https://docs.lnav.org/). Optional external
+reading: [Stop Drowning in Log Files: A Complete lnav Mini-Course for Sysadmins and DevOps Engineers](https://joaolealdasilva.medium.com/stop-drowning-in-log-files-a-complete-lnav-mini-course-for-sysadmins-and-devops-engineers-b018d540f7b0).

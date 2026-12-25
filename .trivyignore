@@ -1,0 +1,4 @@
+# DS-0002: the image intentionally starts as root. docker/build-assets/entrypoint.sh runs as root
+# to map PUID/PGID and then drops privileges to APP_USER with su-exec, so a USER directive in the
+# Dockerfile would break that mapping.
+AVD-DS-0002

@@ -1,4 +1,4 @@
-# EnduranceTrio Community
+# EnduranceTrio
 #
 # Scraping of this website is not allowed. Access is granted to search
 # engine crawlers and other compliant bots that follow these rules.

@@ -61,7 +61,6 @@ public class AppSecurityConfig {
   private static final String API_PATTERN = "/api/**";
   private static final String API_DOCS_PATTERN = "/v3/api-docs/**";
   private static final String SWAGGER_UI_PATTERN = "/swagger-ui/**";
-  private static final String TRACKER_PATTERN = "/tracker/**";
 
   private static final String[] PUBLIC_PAGE_PATHS = {
       "/",
@@ -121,7 +120,6 @@ public class AppSecurityConfig {
     source.registerCorsConfiguration(API_PATTERN, configuration);
     source.registerCorsConfiguration(API_DOCS_PATTERN, configuration);
     source.registerCorsConfiguration(SWAGGER_UI_PATTERN, configuration);
-    source.registerCorsConfiguration(TRACKER_PATTERN, configuration);
 
     return source;
   }
@@ -173,7 +171,7 @@ public class AppSecurityConfig {
   @Order(1)
   public SecurityFilterChain securityFilterChainAPI(HttpSecurity http) {
 
-    http.cors(Customizer.withDefaults()).securityMatcher(API_PATTERN, TRACKER_PATTERN)
+    http.cors(Customizer.withDefaults()).securityMatcher(API_PATTERN)
         // CSRF disabled: header-based auth (Bearer + ET-Owner) with stateless sessions. No cookies
         // or HTTP sessions are used, so there is no session for a CSRF attack to hijack.
         .csrf(AbstractHttpConfigurer::disable)

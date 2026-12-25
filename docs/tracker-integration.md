@@ -2,7 +2,7 @@
 
 This document describes how the
 [**EnduranceTrio Tracker**](https://github.com/EnduranceCode/endurancetrio-tracker) repository
-is integrated into the **EnduranceTrio Community** project. For an overview of the integrations
+is integrated into the **EnduranceTrio** project. For an overview of the integrations
 approach, see the [main README.md](../README.md#integrations).
 
 The Tracker API surface is documented in
@@ -24,7 +24,7 @@ Code flows in one direction only:
 
     Tracker → Community
 
-When merging **EnduranceTrio Tracker** into **EnduranceTrio Community**:
+When merging **EnduranceTrio Tracker** into **EnduranceTrio**:
 
 - Upstream code is never modified downstream
 - Changes flow only via controlled merges of released versions
@@ -113,7 +113,7 @@ Follow these rules case-by-case:
 | `Dockerfile`, `docker/`, `launch-app.sh`                                                 | Shared deployment assets. Keep the Community layout; integrate Tracker runtime/JVM fixes such as `docker/build-assets/entrypoint.sh`                                                                                                                                |
 | `.github/workflows/`, `endurancetrio-app/src/test/resources/application-test.yaml`       | Community-owned; use the Community versions                                                                                                                                                                                                                         |
 | `.agents/`, `AGENTS.md`, `docs/`, `README.md`                                            | Community-owned shared documentation and agent files. Keep the Community version and re-apply Tracker improvements deliberately, preserving Community planning references                                                                                           |
-| `sonar-project.properties`, `set-version.sh`, `mvnw`, `mvnw.cmd`, `.mvn/`                | Shared tooling. Keep the Community versions; integrate Tracker fixes deliberately                                                                                                                                                                                   |
+| `set-version.sh`, `mvnw`, `mvnw.cmd`, `.mvn/`                                            | Shared tooling. Keep the Community versions; integrate Tracker fixes deliberately                                                                                                                                                                                   |
 | `.gitignore`                                                                             | Community `.gitignore` covers frontend, IDE, and OS artifacts; use the Community version                                                                                                                                                                            |
 
 Allowed adaptations:
