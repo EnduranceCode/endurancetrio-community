@@ -33,7 +33,7 @@ if not needed. -->
 
 <!-- Ensure all items are complete before requesting a review. -->
 
-- [ ] My code follows the project's code style and conventions (see `docs/development.md#code-naming-conventions` and `AGENTS.md#code-conventions`)
+- [ ] My code follows the project's code style and conventions (see `docs/development.md#code-naming-conventions` and `AGENTS.md#key-conventions`)
 - [ ] The build runs successfully (`./mvnw clean install`)
 - [ ] I have updated the documentation (`AGENTS.md`, `README.md`, `docs/`, `DATABASE.md`, etc.) if needed
 - [ ] The commit messages follow the project's convention (`[TRACKER]` prefix, 50-char subject, 72-char body wrap)
