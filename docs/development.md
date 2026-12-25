@@ -1674,11 +1674,11 @@ scheduled run and manual dispatches run their applicable jobs regardless of `PR_
 
 ### Jobs and Tools
 
-| Job                 | Trigger                                   | Tool and purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-|---------------------|-------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `codeql`            | Every event (PR gated by `PR_VERIFY`)     | GitHub CodeQL Java/Kotlin static analysis with a manual Maven build; uploads SARIF to GitHub code scanning without failing on findings.                                                                                                                                                                                                                                                                                                                                                                 |
-| `dependency-review` | Pull requests only (gated by `PR_VERIFY`) | GitHub Dependency Review; fails when a pull request introduces a `HIGH` or `CRITICAL` vulnerable dependency.                                                                                                                                                                                                                                                                                                                                                                                            |
-| `trivy`             | Every event (PR gated by `PR_VERIFY`)     | Trivy filesystem and configuration scan (`vuln,misconfig,secret`) on every event (`trivy-fs` SARIF category); builds and scans the Docker image with Trivy (`trivy-image` SARIF category) on `tracker-v*` tags and `workflow_dispatch` only. Trivy fails on `HIGH`/`CRITICAL` findings. The job runs `./mvnw -DskipTests -Djacoco.skip=true install` first so Trivy resolves Java dependencies from the local Maven cache instead of Maven Central, avoiding HTTP 429 rate limits on shared runner IPs. |
+| Job                 | Trigger                                   | Tool and purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+|---------------------|-------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `codeql`            | Every event (PR gated by `PR_VERIFY`)     | GitHub CodeQL Java/Kotlin static analysis with a manual Maven build; uploads SARIF to GitHub code scanning without failing on findings.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `dependency-review` | Pull requests only (gated by `PR_VERIFY`) | GitHub Dependency Review; fails when a pull request introduces a `HIGH` or `CRITICAL` vulnerable dependency.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `trivy`             | Every event (PR gated by `PR_VERIFY`)     | Trivy filesystem and configuration scan (`misconfig,secret`, `trivy-fs` SARIF category) on every event. Two application dependency passes scan the packaged `endurancetrio-app/target` fat JAR: a gating pass (`HIGH`/`CRITICAL` fixed findings only) that can fail the job, and a non-gating reporting pass (all severities, including unfixed findings) uploaded as the `trivy-deps` SARIF category. On `tracker-v*` tags, the weekly schedule and `workflow_dispatch`, the Docker image is built and scanned the same way with a gating pass and a reporting pass uploaded as `trivy-image`. The job runs `./mvnw -DskipTests -Djacoco.skip=true install` first so the fat JAR and local Maven cache are available to the scans. |
 
 Every third-party action is pinned to a full 40-character commit SHA with a version comment.
 
@@ -1687,35 +1687,68 @@ Every third-party action is pinned to a full 40-character commit SHA with a vers
 The Trivy steps scan with SARIF output, so the raw job log only shows the exit code. To find why a
 `trivy` job failed:
 
-- **Job summary** — open the run's **Summary** page. The `Summarize Trivy filesystem findings`
-  (and, on tags and dispatches, `Summarize Trivy Docker image findings`) step lists every
-  `HIGH`/`CRITICAL` finding with its severity, rule ID, file and line. The same table is printed to
+- **Job summary** — open the run's **Summary** page. The `Summarize Trivy filesystem findings`,
+  `Summarize Trivy dependency findings` (and, on tags, weekly schedules and dispatches, `Summarize
+  Trivy Docker image findings`) steps list findings with their severity, rule ID, file and line. The
+  dependency and image summaries come from the reporting scans and include every severity, including
+  unfixed findings; the filesystem summary covers its gating findings. The same table is printed to
   the job log by `.github/scripts/trivy-summary.py`.
 - **Code scanning** — the **Security** tab filtered by tool `Trivy` shows the same alerts, split by
-  the `trivy-fs` and `trivy-image` categories.
+  the `trivy-fs`, `trivy-deps` and `trivy-image` categories. The `trivy-deps` and `trivy-image`
+  categories include `LOW`/`MEDIUM` and unfixed findings as non-gating alerts.
 
-Both Trivy steps set `severity: HIGH,CRITICAL` together with `limit-severities-for-sarif: true`, so
-only `HIGH` and `CRITICAL` findings appear in the SARIF report and fail the job; lower-severity
-findings are not reported.
+The Trivy vulnerability scans are split into two passes:
 
-Both Trivy steps use `version: latest` through the `version` input of `trivy-action`, so they install
+- **Gating scans** (`Scan repository filesystem and configuration`, `Gate application dependencies`
+  and `Gate Docker image`) set `severity: HIGH,CRITICAL`, `limit-severities-for-sarif: true`,
+  `ignore-unfixed: true` and `exit-code: '1'`. They fail the job only for `HIGH` or `CRITICAL`
+  findings that have a published fix; lower-severity and unfixed findings never block a pull
+  request.
+- **Reporting scans** (`Report application dependencies` and `Report Docker image`) set
+  `severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL` and `limit-severities-for-sarif: false` to include
+  all severities, set `ignore-unfixed: false`, and use `exit-code: '0'`. They run even when a gating
+  scan fails (`if: ${{ !cancelled() }}`) and upload full SARIF to GitHub code scanning as
+  `trivy-deps` and `trivy-image`. This matches the scope IntelliJ/Mend reports without making builds
+  fail on vulnerabilities that have no fix.
+
+The reporting scans intentionally surface more findings than the gate, so the Security tab and job
+summaries can contain more alerts than the gating scans; these are informational and can be
+dismissed or tracked separately. The filesystem and configuration scan remains a single gating scan
+because misconfiguration and secret findings are directly actionable in the repository.
+
+All Trivy steps use `version: latest` through the `version` input of `trivy-action`, so they install
 the newest Trivy release on each run. The vulnerability database is always downloaded fresh, so
 results stay current either way. A new Trivy release can add rules that fail the gate on
 unchanged code; the weekly scheduled run surfaces such changes before they block a pull request.
 To pin again for reproducibility, set `version` to a release tag such as `v0.77.0`.
 
-Trivy resolves Java dependencies from the local `~/.m2` cache. When the cache is missing a POM,
-Trivy downloads it from Maven Central and can fail with HTTP 429 on shared CI IPs, before producing
-a SARIF report; the filesystem SARIF upload is skipped when no report exists, and the job summary
-states that no report was produced.
+The dependency scan intentionally uses `trivy rootfs` on the packaged fat JAR instead of `trivy fs`
+on the repository. `trivy fs` parses `pom.xml`, but the module POMs inherit dependency versions from
+the Spring Boot parent BOM and `target/` is gitignored, so Trivy cannot resolve the child
+dependencies and does not inspect the JARs; the scan reports zero Maven dependencies. The fat JAR
+contains every runtime dependency under `BOOT-INF/lib`, which `trivy rootfs` inspects directly. The
+Trivy vulnerability database can also lag behind vendor databases for very recent advisories; the
+weekly scheduled run keeps re-checking the current dependency set as the database catches up.
+
+The current scope is deliberately limited to runtime dependencies packaged in the fat JAR (the
+artifact that ships). Test-only and build-time Maven dependencies are not included, so this is not
+full IntelliJ/Mend Maven-model coverage. To extend the scan to Mend-style test-scope coverage in the
+future, scan the resolved Maven dependency graph instead of only the fat JAR: for example, generate
+an aggregate CycloneDX SBOM with `org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom` and
+`-DincludeTestScope=true`, then scan it with `trivy sbom`, or copy the resolved dependencies with
+`dependency:copy-dependencies -DincludeScope=test` and scan the output directory with
+`trivy rootfs`. If build-plugin dependencies are also required, include them explicitly in the SBOM
+or scan. Keep the same gating/reporting split and SARIF categories, and account for the extra build
+time and additional test-dependency findings in the Security tab and job summaries.
 
 ### Accepted Trivy Findings
 
-[`.trivyignore`](../.trivyignore) at the repository root lists the accepted findings the `trivy`
-filesystem scan must not fail on. Each entry is documented in the file with its justification.
-Currently it accepts `AVD-DS-0002` (the image runs as root): the entrypoint starts as root to map
-PUID/PGID and then drops privileges to `APP_USER` with `su-exec`, so a `USER` directive would break
-that mapping. Add an entry only with a documented justification.
+[`.trivyignore`](../.trivyignore) at the repository root lists the accepted findings the Trivy scans
+must not report. Both the gating and reporting passes pass the ignore file to Trivy, so an accepted
+finding is excluded from the gate and from the non-gating SARIF alerts. Each entry is documented in
+the file with its justification. Currently it accepts `AVD-DS-0002` (the image runs as root): the
+entrypoint starts as root to map PUID/PGID and then drops privileges to `APP_USER` with `su-exec`,
+so a `USER` directive would break that mapping. Add an entry only with a documented justification.
 
 ### Dependabot
 
@@ -1729,7 +1762,16 @@ Dependency Review instead.
 Run the filesystem and configuration scan locally from the repository root:
 
 ```shell
-trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed .
+trivy fs --scanners misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed .
+```
+
+Build the application and scan its packaged dependencies. The first command mirrors the CI gate;
+the second runs the full reporting scan with all severities and unfixed findings:
+
+```shell
+./mvnw -B package -DskipTests
+trivy rootfs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed endurancetrio-app/target
+trivy rootfs --scanners vuln --ignore-unfixed=false endurancetrio-app/target
 ```
 
 Build the image and scan it for image vulnerabilities:
@@ -1738,4 +1780,5 @@ Build the image and scan it for image vulnerabilities:
 ./mvnw -B package -DskipTests
 docker build -t endurancetrio-tracker:local .
 trivy image --severity HIGH,CRITICAL --ignore-unfixed endurancetrio-tracker:local
+trivy image --ignore-unfixed=false endurancetrio-tracker:local
 ```

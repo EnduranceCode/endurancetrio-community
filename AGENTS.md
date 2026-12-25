@@ -143,8 +143,8 @@ planning issue is the only specification.
 - Multi-stage build (`eclipse-temurin:25-jre-alpine`)
 - Runs as non-root user `endurancetrio` with PUID/PGID host mapping via entrypoint
 - Image published to `ghcr.io/endurancetrio/endurancetrio-tracker`
-- Trivy Docker image scanning runs on `tracker-v*` tags and `workflow_dispatch` in
-  `.github/workflows/security.yml`
+- Trivy Docker image scanning runs on `tracker-v*` tags, the weekly schedule and `workflow_dispatch`
+  in `.github/workflows/security.yml`
 
 ## Release notes
 
