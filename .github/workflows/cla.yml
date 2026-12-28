@@ -24,11 +24,21 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - name: Test CLA workflow logic
-        run: python3 .github/scripts/test_cla.py
+        run: |
+          if [ ! -f .github/scripts/test_cla.py ]; then
+            echo "CLA workflow logic is not present on the base branch yet; bootstrap check will activate after merge."
+            exit 0
+          fi
+          python3 .github/scripts/test_cla.py
       - name: Verify CLA signatures
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/cla.py check
+        run: |
+          if [ ! -f .github/scripts/cla.py ]; then
+            echo "CLA workflow logic is not present on the base branch yet; bootstrap check will activate after merge."
+            exit 0
+          fi
+          python3 .github/scripts/cla.py check
 
   signing:
     name: Record CLA signature or recheck

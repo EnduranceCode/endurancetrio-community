@@ -112,12 +112,22 @@ class GitHub:
         self.repository = repository
         self.token = token
 
+    @staticmethod
+    def _safe_api_url(path: str) -> str:
+        if not path.startswith("/"):
+            raise RuntimeError("Unsupported GitHub API path")
+        url = urllib.parse.urlsplit(API_ROOT + path)
+        if url.scheme != "https" or url.netloc != "api.github.com":
+            raise RuntimeError("Unsupported GitHub API URL")
+        return urllib.parse.urlunsplit(url)
+
     def request(
         self, method: str, path: str, payload: dict[str, Any] | None = None
     ) -> Any:
         body = json.dumps(payload).encode() if payload is not None else None
+        url = self._safe_api_url(path)
         request = urllib.request.Request(
-            f"{API_ROOT}{path}",
+            url,
             data=body,
             method=method,
             headers={
@@ -168,17 +178,27 @@ class GitHub:
     def repo_path(self, path: str) -> str:
         return f"/repos/{self.repository}/{path.lstrip('/')}"
 
+    @staticmethod
+    def _pull_number(number: int) -> int:
+        pull_number = int(number)
+        if pull_number < 1:
+            raise RuntimeError("Invalid pull request number")
+        return pull_number
+
     def pull(self, number: int) -> dict[str, Any]:
-        result = self.get(self.repo_path(f"pulls/{number}"))
+        pull_number = self._pull_number(number)
+        result = self.get(self.repo_path(f"pulls/{pull_number}"))
         if not result:
-            raise RuntimeError(f"Pull request #{number} could not be found")
+            raise RuntimeError(f"Pull request #{pull_number} could not be found")
         return result
 
     def pull_commits(self, number: int) -> list[dict[str, Any]]:
-        return self.paginate(self.repo_path(f"pulls/{number}/commits"))
+        pull_number = self._pull_number(number)
+        return self.paginate(self.repo_path(f"pulls/{pull_number}/commits"))
 
     def pull_comments(self, number: int) -> list[dict[str, Any]]:
-        return self.paginate(self.repo_path(f"issues/{number}/comments"))
+        pull_number = self._pull_number(number)
+        return self.paginate(self.repo_path(f"issues/{pull_number}/comments"))
 
     def repository_info(self) -> dict[str, Any]:
         result = self.get(self.repo_path(""))
