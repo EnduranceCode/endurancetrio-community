@@ -150,5 +150,6 @@ SSL certificate configuration, etc.), please refer to the [Deployment Guide](./d
 
 ## License
 
-This project is licensed under the [Functional Source License](https://fsl.software/), Version 1.1,
-ALv2 Future License. See the [`LICENSE.md`](./LICENSE.md) file for details.
+This project is licensed under the
+source-available [Functional Source License](https://fsl.software/), Version 1.1, ALv2 Future
+License. See the [`LICENSE.md`](./LICENSE.md) file for details.
