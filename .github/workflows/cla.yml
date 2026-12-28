@@ -1,0 +1,55 @@
+# Copyright 2025 Ricardo do Canto
+name: CLA
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  check:
+    name: CLA Assistant
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check out trusted base-branch logic
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Test CLA workflow logic
+        run: python3 .github/scripts/test_cla.py
+      - name: Verify CLA signatures
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/cla.py check
+
+  signing:
+    name: Record CLA signature or recheck
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request != null &&
+      (github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA' ||
+      github.event.comment.body == 'recheck')
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      contents: write
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Check out trusted default-branch logic
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Record signature and check current pull request revision
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/cla.py comment

@@ -24,7 +24,8 @@
    2. [Server Setup](./docs/deployment.md#server-setup)
    3. [Reverse Proxy Setup](./docs/deployment.md#reverse-proxy-setup)
    4. [SSL Certificate](./docs/deployment.md#ssl-certificate)
-5. [License](#license)
+5. [Contributing](#contributing)
+6. [License](#license)
 
 ## Introduction
 
@@ -148,8 +149,17 @@ to the [Development Guide](./docs/development.md).
 For deployment instructions (container architecture, server and reverse proxy setup,
 SSL certificate configuration, etc.), please refer to the [Deployment Guide](./docs/deployment.md).
 
+## Contributing
+
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the contribution workflow,
+[`CLA.md`](./CLA.md) for the inbound contributor license agreement, and the
+[Development Guide](./docs/development.md) for setup, conventions, and testing. External
+contributors must sign the CLA before their pull request can be merged.
+
 ## License
 
 This project is licensed under the
 source-available [Functional Source License](https://fsl.software/), Version 1.1, ALv2 Future
-License. See the [`LICENSE.md`](./LICENSE.md) file for details.
+License. See the [`LICENSE.md`](./LICENSE.md) file for details. The CLA grants inbound rights from
+contributors; the project distributes the Work under the terms in `LICENSE.md` and other terms
+permitted by the CLA.
