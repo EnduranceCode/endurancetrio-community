@@ -1539,6 +1539,12 @@ releases, their bodies and the published Docker images come from the organizatio
 The `organization` remote is publish-only: code flows from `origin` to `organization`, never
 the other way. Do not pull, fetch or merge from it — plain `git pull` uses `origin/master`.
 
+When a release is published, `.github/workflows/publish-image.yml` validates that the tag matches
+`tracker-vX.Y.Z` and that its commit is on `master`, then refuses to overwrite an already published
+image tag before building and pushing the image. The build runs `./mvnw -B verify` so the image is
+only published from a tree that passes the tests and the JaCoCo coverage gate. Manual
+`workflow_dispatch` runs build a `sha-<sha>-<suffix>` staging tag on the same immutable-tag rule.
+
 Release notes are archived in [`docs/release-notes/`](release-notes) as `vX.Y.Z.md`. Each file is
 the verbatim body of the GitHub release published on the organization repository, which is the
 source of truth. See [AGENTS.md](../AGENTS.md#release-notes).

@@ -19,6 +19,11 @@
 #
 
 # Build and publish Docker image to the repository owner (organization) GHCR namespace.
+#
+# On release events the workflow validates that the tag matches tracker-vX.Y.Z and that the
+# tagged commit is on master. Published image tags are immutable: the workflow refuses to
+# overwrite an existing tag.
+#
 # Requirements:
 #  - Add GHCR_USERNAME and GHCR_SECRET as repository secrets in the fork.
 #  - GHCR_SECRET must have permission to write packages in the target org namespace.
@@ -46,6 +51,7 @@ env:
 
 jobs:
   build-and-push:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'tracker-v')) }}
     runs-on: ubuntu-latest
 
     steps:
@@ -54,7 +60,22 @@ jobs:
         with:
           # github.sha is the commit selected in "Use workflow from" for workflow_dispatch
           # runs and the release commit for release events.
-          ref: ${{ github.sha }}
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.sha }}
+          fetch-depth: 0
+
+      - name: Validate release tag and branch
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^tracker-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::release tag '$TAG' does not match tracker-vX.Y.Z" >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/master; then
+            echo "::error::$TAG points to a commit that is not on master" >&2
+            exit 1
+          fi
 
       - name: Set up JDK 25
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -63,8 +84,8 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build with Maven
-        run: ./mvnw package
+      - name: Build and verify with Maven
+        run: ./mvnw -B verify
 
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -91,6 +112,27 @@ jobs:
             org.opencontainers.image.authors=Ricardo do Canto <https://github.com/EnduranceCode>
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.licenses=LicenseRef-FSL-1.1-ALv2
+
+      - name: Refuse to overwrite a published tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          BUILD_TAG_SUFFIX: ${{ github.event.inputs.build-tag-suffix }}
+        run: |
+          if [[ "$EVENT_NAME" == "release" ]]; then
+            IMAGE_TAG="${RELEASE_TAG#tracker-v}"
+          else
+            IMAGE_TAG="sha-${GITHUB_SHA::7}-${BUILD_TAG_SUFFIX}"
+          fi
+          IMAGE_REF="${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+          if output=$(docker manifest inspect "$IMAGE_REF" 2>&1); then
+            echo "::error::$IMAGE_REF is already published and tags are immutable; use a new tracker-vX.Y.Z release or a new build-tag-suffix." >&2
+            exit 1
+          fi
+          if ! grep -qi 'manifest unknown\|not found' <<<"$output"; then
+            echo "::error::could not confirm that $IMAGE_REF is unused: $output" >&2
+            exit 1
+          fi
 
       - name: Build and push Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

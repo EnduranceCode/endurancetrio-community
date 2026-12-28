@@ -172,7 +172,9 @@ Profiles: `local` (localhost PG, schema `endurancetrio_tracker`), `dev`/`prod` (
 - Image: `ghcr.io/endurancetrio/endurancetrio-tracker`, multi-stage `eclipse-temurin:25-jre-alpine`
 - Entrypoint drops privileges via PUID/PGID env vars and applies G1GC JVM tuning via
   `JAVA_XMS`/`JAVA_XMX`, writing GC logs to `logs/gc.log`
-- CI: `.github/workflows/publish-image.yml` — triggers on release publish or `workflow_dispatch`
+- CI: `.github/workflows/publish-image.yml` — triggers on release publish or `workflow_dispatch`;
+  on release events it validates `tracker-vX.Y.Z` on `master`, refuses to overwrite an existing
+  image tag, and runs `./mvnw -B verify` before pushing
 - Trivy Docker image scanning runs on `tracker-v*` tags, the weekly schedule and `workflow_dispatch`
   in `.github/workflows/security.yml`
 - Deployment Compose assets live under `docker/deployment/`; the published tracker port mapping is
