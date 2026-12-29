@@ -192,12 +192,13 @@ organised on the private "EnduranceTrio Planning" Project board:
 - **Status** (board only): Inbox → Backlog → Ready → In Progress → Done
 - **Repository label** (planning repository only): exactly one of the labels below
 
-| Label | Target repository |
-|---|---|
-| `repo:community` | [`EnduranceCode/endurancetrio-community`](https://github.com/EnduranceCode/endurancetrio-community) |
-| `repo:tracker` | [`EnduranceCode/endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker) |
+| Label            | Target repository                                                                                             |
+|------------------|---------------------------------------------------------------------------------------------------------------|
+| `repo:planning`  | [`endurancetrio/endurancetrio-planning`](https://github.com/endurancetrio/endurancetrio-planning)             |
+| `repo:tracker`   | [`EnduranceCode/endurancetrio-tracker`](https://github.com/EnduranceCode/endurancetrio-tracker)               |
+| `repo:community` | [`EnduranceCode/endurancetrio-community`](https://github.com/EnduranceCode/endurancetrio-community)           |
+| `repo:extended`  | [`endurancetrio/endurancetrio-extended`](https://github.com/endurancetrio/endurancetrio-extended)             |
 | `repo:workbench` | [`endurancetrio/endurancetrio-data-workbench`](https://github.com/endurancetrio/endurancetrio-data-workbench) |
-| `repo:planning` | [`endurancetrio/endurancetrio-planning`](https://github.com/endurancetrio/endurancetrio-planning) |
 
 Every item from **Backlog** onward carries exactly one `repo:*` label, and the first line of its
 `## Description` states the same target:
@@ -230,7 +231,7 @@ and **Backlog item**. The Backlog item body is identical to this repository's
 changes, change both.
 
 Turning an Inbox issue into a backlog-item draft is done with the `draft-backlog-item` skill
-(`.agents/skills/draft-backlog-item/`). It can target any of the four repositories while keeping the
+(`.agents/skills/draft-backlog-item/`). It can target any of the five repositories while keeping the
 draft in this repository's `tasks/`.
 
 Publishing an approved draft is done with the `publish-backlog-draft` skill
