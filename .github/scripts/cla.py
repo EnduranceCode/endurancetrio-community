@@ -176,7 +176,10 @@ class GitHub:
         return results
 
     def repo_path(self, path: str) -> str:
-        return f"/repos/{self.repository}/{path.lstrip('/')}"
+        clean_path = path.lstrip("/")
+        if not clean_path:
+            return f"/repos/{self.repository}"
+        return f"/repos/{self.repository}/{clean_path}"
 
     @staticmethod
     def _pull_number(number: int) -> int:

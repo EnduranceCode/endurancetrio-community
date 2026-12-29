@@ -14,6 +14,14 @@ import cla
 
 
 class ClaWorkflowTest(unittest.TestCase):
+    def test_repo_path_omits_trailing_slash_for_empty_path(self) -> None:
+        api = cla.GitHub("EnduranceCode/endurancetrio-community", "token")
+        self.assertEqual("/repos/EnduranceCode/endurancetrio-community", api.repo_path(""))
+        self.assertEqual(
+            "/repos/EnduranceCode/endurancetrio-community/pulls/12",
+            api.repo_path("/pulls/12"),
+        )
+
     def test_signing_phrase_must_match_exactly(self) -> None:
         self.assertTrue(cla.is_signing_comment(cla.SIGNING_PHRASE))
         self.assertFalse(cla.is_signing_comment(cla.SIGNING_PHRASE + "\n"))
