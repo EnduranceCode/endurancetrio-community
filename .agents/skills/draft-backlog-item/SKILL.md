@@ -18,12 +18,13 @@ another agent **with no further input**.
 Planning is ecosystem-wide. The draft targets exactly one repository, recorded by its `repo:*`
 label and by the first line of `## Description`:
 
-| Label | Target repository |
-|---|---|
-| `repo:community` | `EnduranceCode/endurancetrio-community` |
-| `repo:tracker` | `EnduranceCode/endurancetrio-tracker` |
+| Label            | Target repository                            |
+|------------------|----------------------------------------------|
+| `repo:planning`  | `endurancetrio/endurancetrio-planning`       |
+| `repo:tracker`   | `EnduranceCode/endurancetrio-tracker`        |
+| `repo:community` | `EnduranceCode/endurancetrio-community`      |
+| `repo:extended`  | `endurancetrio/endurancetrio-extended`       |
 | `repo:workbench` | `endurancetrio/endurancetrio-data-workbench` |
-| `repo:planning` | `endurancetrio/endurancetrio-planning` |
 
 The draft is always written under this repository's `tasks/`, even when the target is another
 repository. The label and target line state where the work lands.
@@ -33,15 +34,15 @@ repository. The label and target line state where the work lands.
 - **Validate the input and verify Inbox before drafting.** Fetch the issue by the provided number
   first. Then confirm it is open and on the board with Status **Inbox**. Nothing is interviewed or
   drafted until both checks pass.
-- **Settle the target repository before the interview.** Exactly one of the four `repo:*` labels
+- **Settle the target repository before the interview.** Exactly one of the five `repo:*` labels
   applies. If the capture does not make it obvious, ask before asking anything else. Cross-repo work
   is never squeezed into one issue: split it into one issue per repository, make the community issue
   depend on the tracker issue and its `tracker-vX.Y.Z` release, and record that ordering in
   `### Dependencies`.
-- **Plan tracker work from here when it is tracker work.** It is legitimate for this skill, running in
-  the community repository, to draft a `repo:tracker` or `repo:workbench` item. The draft still lives
-  in this repository's `tasks/`; only the label and target line point elsewhere. Both sides of a
-  split live on the private planning repository, `endurancetrio/endurancetrio-planning`.
+- **Plan tracker work from here when it is tracker work.** It is legitimate for this skill, running
+  in the community repository, to draft a `repo:community`, `repo:extended`, `repo:workbench` or
+  `repo:planning` elsewhere. Both sides of a split live on the private planning repository,
+  `endurancetrio/endurancetrio-planning`.
 - **Tracker-first applies to shared work, not only shared dependencies.** Java, Spring Boot, Maven
   plugins and any dependency that also exists in the tracker `pom.xml` are upgraded in the tracker
   first. The same applies to shared build and deployment work that affects both projects: the
