@@ -1,3 +1,23 @@
+#
+# Copyright (c) 2025-2026 Ricardo do Canto
+#
+# This file is part of the EnduranceTrio Tracker project.
+#
+# Licensed under the Functional Software License (FSL), Version 1.1, ALv2 Future License
+# (the "License");
+#
+# You may not use this file except in compliance with the License. You may obtain a copy
+# of the License at https://fsl.software/
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING WITHOUT LIMITATION WARRANTIES OF FITNESS FOR A PARTICULAR
+# PURPOSE, MERCHANTABILITY, TITLE OR NON-INFRINGEMENT.
+#
+# IN NO EVENT WILL WE HAVE ANY LIABILITY TO YOU ARISING OUT OF OR RELATED TO THE
+# SOFTWARE, INCLUDING INDIRECT, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES,
+# EVEN IF WE HAVE BEEN INFORMED OF THEIR POSSIBILITY IN ADVANCE.
+#
+
 """Unit tests for the repository-maintained CLA workflow logic."""
 
 from __future__ import annotations
@@ -14,6 +34,14 @@ import cla
 
 
 class ClaWorkflowTest(unittest.TestCase):
+    def test_repo_path_omits_trailing_slash_for_empty_path(self) -> None:
+        api = cla.GitHub("EnduranceCode/endurancetrio-tracker", "token")
+        self.assertEqual("/repos/EnduranceCode/endurancetrio-tracker", api.repo_path(""))
+        self.assertEqual(
+            "/repos/EnduranceCode/endurancetrio-tracker/pulls/12",
+            api.repo_path("/pulls/12"),
+        )
+
     def test_signing_phrase_must_match_exactly(self) -> None:
         self.assertTrue(cla.is_signing_comment(cla.SIGNING_PHRASE))
         self.assertFalse(cla.is_signing_comment(cla.SIGNING_PHRASE + "\n"))

@@ -1,4 +1,24 @@
 #!/usr/bin/env python3
+#
+# Copyright (c) 2025-2026 Ricardo do Canto
+#
+# This file is part of the EnduranceTrio Tracker project.
+#
+# Licensed under the Functional Software License (FSL), Version 1.1, ALv2 Future License
+# (the "License");
+#
+# You may not use this file except in compliance with the License. You may obtain a copy
+# of the License at https://fsl.software/
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING WITHOUT LIMITATION WARRANTIES OF FITNESS FOR A PARTICULAR
+# PURPOSE, MERCHANTABILITY, TITLE OR NON-INFRINGEMENT.
+#
+# IN NO EVENT WILL WE HAVE ANY LIABILITY TO YOU ARISING OUT OF OR RELATED TO THE
+# SOFTWARE, INCLUDING INDIRECT, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES,
+# EVEN IF WE HAVE BEEN INFORMED OF THEIR POSSIBILITY IN ADVANCE.
+#
+
 """Check and record EnduranceTrio CLA acceptance using the GitHub REST API."""
 
 from __future__ import annotations
@@ -176,7 +196,10 @@ class GitHub:
         return results
 
     def repo_path(self, path: str) -> str:
-        return f"/repos/{self.repository}/{path.lstrip('/')}"
+        clean_path = path.lstrip("/")
+        if not clean_path:
+            return f"/repos/{self.repository}"
+        return f"/repos/{self.repository}/{clean_path}"
 
     @staticmethod
     def _pull_number(number: int) -> int:
