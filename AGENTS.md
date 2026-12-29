@@ -205,9 +205,11 @@ Profiles: `local` (localhost PG, schema `endurancetrio_hub`), `dev`/`prod` (env-
 - Image: `ghcr.io/endurancetrio/endurancetrio-community`, multi-stage `eclipse-temurin:25-jre-alpine`
 - Entrypoint drops privileges via PUID/PGID env vars and applies G1GC JVM tuning via
   `JAVA_XMS`/`JAVA_XMX`, writing GC logs to `logs/gc.log`
-- CI: `.github/workflows/publish-image.yml` — triggers on release publish or `workflow_dispatch`
-- Trivy Docker image scanning runs on `community-v*` tags, the weekly schedule and `workflow_dispatch`
-  in `.github/workflows/security.yml`
+- CI: `.github/workflows/publish-image.yml` — triggers on release publish or `workflow_dispatch`;
+  on release events it validates `community-vX.Y.Z` on `master`, refuses to overwrite an existing
+  image tag, and runs `./mvnw -B verify` before pushing
+- Trivy Docker image scanning runs on `community-v*` tags, the weekly schedule
+  and `workflow_dispatch` in `.github/workflows/security.yml`
 - Deployment Compose assets live under `docker/deployment/`; the published Postgres and application
   ports are loopback-only, intended for local access on the server or SSH tunnel clients
 

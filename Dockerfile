@@ -38,7 +38,7 @@ ENV APP_HOME=/opt/endurancetrio-community
 
 RUN addgroup -S "${APP_USER}" && adduser -S "${APP_USER}" -G "${APP_USER}" && \
     apk --no-cache add curl shadow su-exec && \
-    apk upgrade --no-cache busybox openssl
+    apk upgrade --no-cache busybox openssl libexpat zlib
 
 COPY --from=builder /opt/endurancetrio-community/extracted/dependencies/ ./
 COPY --from=builder /opt/endurancetrio-community/extracted/spring-boot-loader/ ./

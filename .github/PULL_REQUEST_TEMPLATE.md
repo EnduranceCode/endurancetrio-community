@@ -38,3 +38,4 @@ if not needed. -->
 - [ ] The build runs successfully (`./mvnw clean install`)
 - [ ] I have updated the documentation (`AGENTS.md`, `README.md`, `docs/`, `DATABASE.md`, etc.) if needed
 - [ ] The commit messages follow the project's convention (50-char subject, 72-char body wrap)
+- [ ] I have read [`CLA.md`](../CLA.md) and will sign it if requested by the CLA workflow (external contributors)
