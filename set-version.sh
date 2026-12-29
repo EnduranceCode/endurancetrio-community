@@ -51,7 +51,7 @@ print_usage() {
     echo "               reachable from the branch"
     echo "  --push-only  Skip version update/commit/tag creation; only push the branch"
     echo "               and the tag (if present) to <remote>. Useful for publishing a"
-    echo "               previously created tag to a fork (e.g. community) after it has"
+    echo "               previously created tag to a fork (e.g. organization) after it has"
     echo "               been synced with origin."
     echo "  --dry-run    Print the planned actions without executing them"
     echo "  --remote     Remote to use for fetch/push (default: origin)"
@@ -64,8 +64,8 @@ print_usage() {
     echo "  $0 0.5.0 --commit --tag"
     echo "  $0 0.5.0 --commit --tag --push"
     echo "  $0 0.5.0 --commit --tag --push --dry-run"
-    echo "  $0 0.5.0 --push-only --remote community"
-    echo "  $0 --push-only --tag-name community-v0.5.0 --remote community"
+    echo "  $0 0.5.0 --push-only --remote organization"
+    echo "  $0 --push-only --tag-name community-v0.5.0 --remote organization"
     exit 1
 }
 
