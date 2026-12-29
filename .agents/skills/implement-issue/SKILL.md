@@ -60,10 +60,11 @@ fixed: issue repository `endurancetrio/endurancetrio-planning`, organisation
 
 | Label            | Target repository                            |
 |------------------|----------------------------------------------|
-| `repo:community` | `EnduranceCode/endurancetrio-community`      |
-| `repo:tracker`   | `EnduranceCode/endurancetrio-tracker`        |
-| `repo:workbench` | `endurancetrio/endurancetrio-data-workbench` |
 | `repo:planning`  | `endurancetrio/endurancetrio-planning`       |
+| `repo:tracker`   | `EnduranceCode/endurancetrio-tracker`        |
+| `repo:community` | `EnduranceCode/endurancetrio-community`      |
+| `repo:extended`  | `endurancetrio/endurancetrio-extended`       |
+| `repo:workbench` | `endurancetrio/endurancetrio-data-workbench` |
 
 ## Procedure
 
