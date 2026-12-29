@@ -32,7 +32,7 @@
 
   <groupId>com.endurancetrio</groupId>
   <artifactId>endurancetrio-tracker</artifactId>
-  <version>0.5.5</version>
+  <version>0.5.6</version>
 
   <packaging>pom</packaging>
 
